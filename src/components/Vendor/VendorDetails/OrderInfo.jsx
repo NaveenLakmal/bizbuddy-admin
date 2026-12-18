@@ -1,5 +1,6 @@
+import { formatStatus } from '../../../config/orderStatuses';
+import OrderStatusChip from '../../Orders/OrderStatusChip';
 import { Box, Button, useTheme, Typography, Table, TableHead, TableRow, TableCell, TableBody, alpha, CircularProgress } from '@mui/material';
-import DownloadIcon from '@mui/icons-material/Download';
 import NoData from '../../../assets/images/nodata.png';
 import PropTypes from 'prop-types';
 import { useNavigate } from 'react-router-dom';
@@ -72,7 +73,7 @@ function OrderInfo({ Orders, currentPage, totalPages, onPageChange, loading, ord
       <Box
         sx={{
           display: 'flex',
-          flexDirection: 'row',
+          flexDirection: { xs: 'column', sm: 'row' },
           marginTop: 2,
           width: '100%',
           gap: 2,
@@ -110,7 +111,7 @@ function OrderInfo({ Orders, currentPage, totalPages, onPageChange, loading, ord
           </Box>
         ) : (
           <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-            <Table sx={{ width: '100%', borderCollapse: 'collapse' }}>
+            <Table sx={{ width: '100%', minWidth: 750, borderCollapse: 'collapse' }}>
               <TableHead sx={{ backgroundColor: '#f4f4f4' }}>
                 <TableRow>
                   <TableCell sx={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>SL</TableCell>
@@ -119,7 +120,7 @@ function OrderInfo({ Orders, currentPage, totalPages, onPageChange, loading, ord
                   <TableCell sx={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'left', fontSize: theme.typography.body2.fontSize }}>Customer</TableCell>
                   <TableCell sx={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>Payment Status</TableCell>
                   <TableCell sx={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>Total</TableCell>
-                  <TableCell sx={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>Orders Status</TableCell>
+                  <TableCell sx={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>Order Status</TableCell>
                   <TableCell sx={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>Actions</TableCell>
                 </TableRow>
               </TableHead>
@@ -166,49 +167,7 @@ function OrderInfo({ Orders, currentPage, totalPages, onPageChange, loading, ord
                           justifyContent: 'center',
                         }}
                       >
-                        {order.paymentStatus === 'PAID' ? (
-                          <Typography
-                            sx={{
-                              paddingY: 0.3,
-                              paddingX: 1.5,
-                              width: 'fit-content',
-                              borderRadius: 1,
-                              backgroundColor: alpha(theme.palette.primary.main, 1),
-                              color: theme.palette.background.paper,
-                              fontSize: theme.typography.body2.fontSize,
-                            }}
-                          >
-                            Paid
-                          </Typography>
-                        ) : order.paymentStatus === 'Unpaid' ? (
-                          <Typography
-                            sx={{
-                              paddingY: 0.3,
-                              paddingX: 1.5,
-                              width: 'fit-content',
-                              borderRadius: 1,
-                              backgroundColor: alpha(theme.palette.error.main, 1),
-                              color: theme.palette.background.paper,
-                              fontSize: theme.typography.body2.fontSize,
-                            }}
-                          >
-                            Unpaid
-                          </Typography>
-                        ) : (
-                          <Typography
-                            sx={{
-                              paddingY: 0.3,
-                              paddingX: 1.5,
-                              width: 'fit-content',
-                              borderRadius: 1,
-                              backgroundColor: alpha(theme.palette.error.main, 1),
-                              color: theme.palette.background.paper,
-                              fontSize: theme.typography.body2.fontSize,
-                            }}
-                          >
-                            Unpaid
-                          </Typography>
-                        )}
+                        {formatStatus(order.paymentStatus)}
                       </TableCell>
                       <TableCell sx={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0', fontSize: theme.typography.body2.fontSize, textAlign: 'center', }}>
                         <Box sx={{ display: 'flex', justifyContent: 'center' }}>
@@ -228,119 +187,7 @@ function OrderInfo({ Orders, currentPage, totalPages, onPageChange, loading, ord
                       </TableCell>
                       <TableCell sx={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0', fontSize: theme.typography.body2.fontSize, textAlign: 'center' }}>
                         <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-                          {order.orderStatus === "PENDING" ? (
-                            <Typography
-                              sx={{
-                                paddingY: 0.3,
-                                paddingX: 1.5,
-                                width: 'fit-content',
-                                borderRadius: 1,
-                                backgroundColor: alpha(theme.palette.warning.light, 1),
-                                color: theme.palette.background.paper,
-                                fontSize: theme.typography.body2.fontSize,
-                              }}
-                            >
-                              Pending
-                            </Typography>
-                          ) : order.orderStatus === "PACKAGING" ? (
-                            <Typography
-                              sx={{
-                                paddingY: 0.3,
-                                paddingX: 1.5,
-                                width: 'fit-content',
-                                borderRadius: 1,
-                                backgroundColor: alpha(theme.palette.secondary.main, 1),
-                                color: theme.palette.background.paper,
-                                fontSize: theme.typography.body2.fontSize,
-                              }}
-                            >
-                              Packaging
-                            </Typography>
-                          ) : order.orderStatus === "OUT_OF_DELIVERY" ? (
-                            <Typography
-                              sx={{
-                                paddingY: 0.3,
-                                paddingX: 1.5,
-                                width: 'fit-content',
-                                borderRadius: 1,
-                                backgroundColor: alpha(theme.palette.error.dark, 1),
-                                color: theme.palette.background.paper,
-                                fontSize: theme.typography.body2.fontSize,
-                              }}
-                            >
-                              Out Of Delivery
-                            </Typography>
-                          ) : order.orderStatus === "DELIVERED" ? (
-                            <Typography
-                              sx={{
-                                paddingY: 0.3,
-                                paddingX: 1.5,
-                                width: 'fit-content',
-                                borderRadius: 1,
-                                backgroundColor: alpha(theme.palette.success.dark, 1),
-                                color: theme.palette.background.paper,
-                                fontSize: theme.typography.body2.fontSize,
-                              }}
-                            >
-                              Delivered
-                            </Typography>
-                          ) : order.orderStatus === "COMPLETED" ? (
-                            <Typography
-                              sx={{
-                                paddingY: 0.3,
-                                paddingX: 1.5,
-                                width: 'fit-content',
-                                borderRadius: 1,
-                                backgroundColor: alpha(theme.palette.success.light, 1),
-                                color: theme.palette.background.paper,
-                                fontSize: theme.typography.body2.fontSize,
-                              }}
-                            >
-                              Completed
-                            </Typography>
-                          ) : order.orderStatus === "RETURNED" ? (
-                            <Typography
-                              sx={{
-                                paddingY: 0.3,
-                                paddingX: 1.5,
-                                width: 'fit-content',
-                                borderRadius: 1,
-                                backgroundColor: alpha(theme.palette.warning.main, 1),
-                                color: theme.palette.background.paper,
-                                fontSize: theme.typography.body2.fontSize,
-                              }}
-                            >
-                              Returned
-                            </Typography>
-                          ) : order.orderStatus === "FAILED_TO_DELIVER" ? (
-                            <Typography
-                              sx={{
-                                paddingY: 0.3,
-                                paddingX: 1.5,
-                                width: 'fit-content',
-                                borderRadius: 1,
-                                backgroundColor: alpha(theme.palette.error.main, 1),
-                                color: theme.palette.background.paper,
-                                fontSize: theme.typography.body2.fontSize,
-                              }}
-                            >
-                              Failed To Deliver
-                            </Typography>
-                          ) : (
-                            <Typography
-                              sx={{
-                                paddingY: 0.3,
-                                paddingX: 1.5,
-                                width: 'fit-content',
-                                borderRadius: 1,
-                                backgroundColor: alpha(theme.palette.warning.dark, 1),
-                                color: theme.palette.background.paper,
-                                fontSize: theme.typography.body2.fontSize,
-                              }}
-                            >
-                              Canceled
-                            </Typography>
-                          )}
+                          <OrderStatusChip status={order.orderStatus} />
                         </Box>
                       </TableCell>
                       <TableCell sx={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0', textAlign: 'center' }}>
@@ -370,7 +217,7 @@ function OrderInfo({ Orders, currentPage, totalPages, onPageChange, loading, ord
       </Box>
 
       {/* Pagination Controls */}
-      <Box sx={{ display: 'flex', justifyContent: 'right', alignItems: 'center', marginTop: 2 }}>
+      <Box sx={{ display: 'flex', justifyContent: { xs: 'center', sm: 'right' }, alignItems: 'center', marginTop: 2 }}>
         <Button onClick={handlePrevPage} disabled={currentPage === 1} sx={{ marginRight: 1 }}>
           <ArrowBackIcon />
         </Button>

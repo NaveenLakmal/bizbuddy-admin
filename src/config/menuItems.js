@@ -1,3 +1,4 @@
+import { orderPages } from './orderStatuses';
 import dashboardIcon from "@mui/icons-material/DashboardOutlined";
 import ordersIcon from "@mui/icons-material/ShoppingCartOutlined";
 import refundRequestsIcon from "@mui/icons-material/AutorenewOutlined";
@@ -16,15 +17,14 @@ import employeesIcon from "@mui/icons-material/CategoryOutlined";
 import inHouseProductsIcon from "@mui/icons-material/CategoryOutlined";
 import productAttributesIcon from "@mui/icons-material/CategoryOutlined";
 import systemSetupIcon from "@mui/icons-material/CategoryOutlined";
-import vendorProductsIcon from "@mui/icons-material/CategoryOutlined";
 import vendorsIcon from "@mui/icons-material/CategoryOutlined";
 import CrownIcon from "@mui/icons-material/CategoryOutlined";
 import BundlesIcon from "@mui/icons-material/CategoryOutlined";
 import inboxIcon from "@mui/icons-material/ArchiveOutlined";
 // import refundRequestsIcon from '../assets/icons/refundRequests.png';
-import reportIcon from "@mui/icons-material/ContentPasteGoOutlined";
 import businessSetupIcon from "@mui/icons-material/SettingsOutlined";
 import Language from '@mui/icons-material/Language';
+import { reportMenuItems } from "./reportNavigation";
 
 export const menuItems = [
   // Dashboard
@@ -34,6 +34,7 @@ export const menuItems = [
     icon: dashboardIcon,
     path: "/dashboard",
     roles: ["Admin", "Vendor"],
+    permission: "is_dashboard",
   },
   //add new side menu item
   // {
@@ -42,6 +43,7 @@ export const menuItems = [
   //   icon: PosIcon,
   //   path: "/pos",
   //   roles: ["Admin", "Vendor"],
+  //   permission: "is_pos",
   // },
 
   //
@@ -51,6 +53,7 @@ export const menuItems = [
     icon: TemplateIcon,
     path: "/templates",
     roles: ["Vendor"],
+    permission: "is_templates",
   },
   {
     id: "domain",
@@ -65,109 +68,63 @@ export const menuItems = [
     title: "TEMPLATE MANAGEMENT",
     icon: TemplateIcon,
     path: "/templates-management",
-    roles: [ "Admin"],
+    roles: ["Admin"],
   },
 
   // Order Management
   {
     id: "order-management-title",
     title: "ORDER MANAGEMENT",
-    isTitle: true,
-  },
-  {
-    id: "orders",
-    title: "ORDERS",
     icon: ordersIcon,
-    roles: ["Admin", "Vendor"],
+    isTitle: true,
+    permission: "is_order_management",
     children: [
       {
-        id: "all-orders",
-        title: "All",
-        icon: "",
-        path: "/orders/all",
-        count: 0,
+        id: "orders",
+        title: "ORDERS",
+        icon: ordersIcon,
+        roles: ["Admin"],
+        children: orderPages.map(({ slug, label, count }) => ({
+          id: `${slug}-orders`,
+          title: label,
+          icon: "",
+          path: `/orders/${slug}`,
+          countField: count,
+          count: 0,
+        })),
       },
       {
-        id: "pending-orders",
-        title: "Pending",
-        icon: "",
-        path: "/orders/pending",
-        count: 0,
+        id: "vendor-dropship-orders",
+        title: "MY DROPSHIP ORDERS",
+        icon: ordersIcon,
+        path: "/vendor/dropship-orders",
+        roles: ["VendorAdmin"],
       },
       {
-        id: "packaging-orders",
-        title: "Packaging",
-        icon: "",
-        path: "/orders/packaging",
-        count: 0,
-      },
-      {
-        id: "out-of-delivery-orders",
-        title: "Out of Delivery",
-        icon: "",
-        path: "/orders/out-of-delivery",
-        count: 0,
-      },
-      {
-        id: "delivered-orders",
-        title: "Delivered",
-        icon: "",
-        path: "/orders/delivered",
-        count: 0,
-      },
-      {
-        id: "completed-orders",
-        title: "Completed",
-        icon: "",
-        path: "/orders/completed",
-        count: 0,
-      },
-      {
-        id: "returned-orders",
-        title: "Returned",
-        icon: "",
-        path: "/orders/returned",
-        count: 0,
-      },
-      {
-        id: "failed-to-deliver-orders",
-        title: "Failed to Deliver",
-        icon: "",
-        path: "/orders/failed-to-deliver",
-        count: 0,
-      },
-      {
-        id: "canceled-orders",
-        title: "Canceled",
-        icon: "",
-        path: "/orders/canceled",
-        count: 0,
-      },
-    ],
-  },
-  {
-    id: "refund-requests",
-    title: "REFUND REQUESTS",
-    icon: refundRequestsIcon,
-    roles: ["Admin", "Vendor"],
-    children: [
-      {
-        id: "pending-refunds",
-        title: "Pending",
-        icon: "",
-        path: "/refunds/pending",
-      },
-      {
-        id: "approved-refunds",
-        title: "Approved",
-        icon: "",
-        path: "/refunds/approved",
-      },
-      {
-        id: "rejected-refunds",
-        title: "Rejected",
-        icon: "",
-        path: "/refunds/rejected",
+        id: "refund-requests",
+        title: "REFUND REQUESTS",
+        icon: refundRequestsIcon,
+        roles: ["Admin", "Vendor"],
+        children: [
+          {
+            id: "pending-refunds",
+            title: "Pending",
+            icon: "",
+            path: "/refunds/pending",
+          },
+          {
+            id: "approved-refunds",
+            title: "Approved",
+            icon: "",
+            path: "/refunds/approved",
+          },
+          {
+            id: "rejected-refunds",
+            title: "Rejected",
+            icon: "",
+            path: "/refunds/rejected",
+          },
+        ],
       },
     ],
   },
@@ -176,146 +133,150 @@ export const menuItems = [
   {
     id: "product-management-title",
     title: "PRODUCT MANAGEMENT",
-    isTitle: true,
-  },
-  {
-    id: "products",
-    title: "PRODUCTS",
-    icon: categorySetupIcon,
-    roles: ["Vendor"],
-    children: [
-      {
-        id: "product-list",
-        title: "Product List",
-        icon: "",
-        path: "/products/product-list",
-      },
-      // {
-      //   id: "approved-product-list",
-      //   title: "Approved Product List",
-      //   icon: "",
-      //   path: "/products/approved-product-list",
-      // },
-      // {
-      //   id: "new-product-requests",
-      //   title: "New Product Requests",
-      //   icon: "",
-      //   path: "/products/new-product-requests",
-      // },
-      // {
-      //   id: "denied-product",
-      //   title: "Denied Product",
-      //   icon: "",
-      //   path: "/products/denied-products",
-      // },
-      {
-        id: "add-new-product",
-        title: "Add New Product",
-        icon: "",
-        path: "/products/add-new-product",
-      },
-    ],
-  },
-
-  {
-    id: "category-setup",
-    title: "CATEGORY SETUP",
-    icon: categorySetupIcon,
-    roles: ["Admin"],
-    children: [
-      {
-        id: "category",
-        title: "Category",
-        icon: "",
-        path: "/category-setup/category",
-      },
-      {
-        id: "sub-category",
-        title: "Sub Category",
-        icon: "",
-        path: "/category-setup/sub-category",
-      },
-      // {
-      //   id: "sub-sub-category",
-      //   title: "Sub Sub Category",
-      //   icon: "",
-      //   path: "/category-setup/sub-sub-category",
-      // },
-      // {
-      //   id: "sub-sub-sub-category",
-      //   title: "Sub Sub Sub Category",
-      //   icon: "",
-      //   path: "/category-setup/sub-sub-sub-category",
-      // },
-    ],
-  },
-  {
-    id: "brands",
-    title: "BRANDS",
-    icon: brandsIcon,
-    roles: ["Admin"],
-    children: [
-      {
-        id: "add-new-brand",
-        title: "Add New",
-        icon: "",
-        path: "/brands/add-new-brand",
-      },
-      {
-        id: "brands-list",
-        title: "List",
-        icon: "",
-        path: "/brands/brands-list",
-      },
-    ],
-  },
-  {
-    id: "product-attributes",
-    title: "PRODUCT ATTRIBUTES",
-    icon: productAttributesIcon,
-    path: "/product-attributes",
-    roles: ["Admin"],
-  },
-  {
-    id: "in-house-products",
-    title: "PRODUCTS",
     icon: inHouseProductsIcon,
-    roles: ["Admin"],
+    isTitle: true,
+    permission: "is_product_management",
     children: [
       {
-        id: "products-list",
-        title: "Products List",
-        icon: "",
-        path: "/in-house-products/products-list",
+        id: "dropship-catalog",
+        title: "MY STORE PRODUCTS",
+        icon: categorySetupIcon,
+        roles: ["Vendor"],
+        children: [
+          {
+            id: "browse-catalog",
+            title: "Browse Central Catalog",
+            icon: "",
+            path: "/catalog/browse",
+          },
+          {
+            id: "my-store-products",
+            title: "My Store Listings",
+            icon: "",
+            path: "/catalog/my-products",
+          },
+        ],
       },
+
+      {
+        id: "category-setup",
+        title: "CATEGORY SETUP",
+        icon: categorySetupIcon,
+        roles: ["Admin"],
+        children: [
+          {
+            id: "category",
+            title: "Category",
+            icon: "",
+            path: "/category-setup/category",
+          },
+          {
+            id: "sub-category",
+            title: "Sub Category",
+            icon: "",
+            path: "/category-setup/sub-category",
+          },
+          // {
+          //   id: "sub-sub-category",
+          //   title: "Sub Sub Category",
+          //   icon: "",
+          //   path: "/category-setup/sub-sub-category",
+          // },
+          // {
+          //   id: "sub-sub-sub-category",
+          //   title: "Sub Sub Sub Category",
+          //   icon: "",
+          //   path: "/category-setup/sub-sub-sub-category",
+          // },
+        ],
+      },
+      {
+        id: "brands",
+        title: "BRANDS",
+        icon: brandsIcon,
+        roles: ["Admin"],
+        children: [
+          {
+            id: "add-new-brand",
+            title: "Add New",
+            icon: "",
+            path: "/brands/add-new-brand",
+          },
+          {
+            id: "brands-list",
+            title: "List",
+            icon: "",
+            path: "/brands/brands-list",
+          },
+        ],
+      },
+      {
+        id: "product-attributes",
+        title: "PRODUCT ATTRIBUTES",
+        icon: productAttributesIcon,
+        path: "/product-attributes",
+        roles: ["Admin"],
+      },
+      {
+        id: "central-catalog",
+        title: "CENTRAL CATALOG",
+        icon: inHouseProductsIcon,
+        roles: ["Admin"],
+        children: [
+          {
+            id: "catalog-products",
+            title: "Master Catalog",
+            icon: "",
+            path: "/central-catalog/products",
+          },
+          {
+            id: "reseller-catalog",
+            title: "Reseller Catalog",
+            icon: "",
+            path: "/central-catalog/reseller-catalog",
+          },
+          {
+            id: "add-catalog-product",
+            title: "Add Master Product",
+            icon: "",
+            path: "/central-catalog/products/create",
+          },
+          // {
+          //   id: "dropship-warehouse-fulfillment",
+          //   title: "Warehouse Fulfillment",
+          //   icon: "",
+          //   path: "/admin/dropship-orders",
+          // },
+        ],
+      },
+      // {
+      //   id: "vendor-products",
+      //   title: "VENDOR PRODUCTS",
+      //   icon: vendorProductsIcon,
+      //   roles: ["Admin"],
+      //   children: [
+      //     {
+      //       id: "new-product-requests",
+      //       title: "New Product Requests",
+      //       icon: "",
+      //       path: "/vendor-products/new-product-requests",
+      //     },
+      //     {
+      //       id: "approved-products",
+      //       title: "Approved Products",
+      //       icon: "",
+      //       path: "/vendor-products/approved-products",
+      //     },
+      //     {
+      //       id: "denied-products",
+      //       title: "Denied Products",
+      //       icon: "",
+      //       path: "/vendor-products/denied-products",
+      //     },
+      //   ],
+      // },
     ],
   },
-  // {
-  //   id: "vendor-products",
-  //   title: "VENDOR PRODUCTS",
-  //   icon: vendorProductsIcon,
-  //   roles: ["Admin"],
-  //   children: [
-  //     {
-  //       id: "new-product-requests",
-  //       title: "New Product Requests",
-  //       icon: "",
-  //       path: "/vendor-products/new-product-requests",
-  //     },
-  //     {
-  //       id: "approved-products",
-  //       title: "Approved Products",
-  //       icon: "",
-  //       path: "/vendor-products/approved-products",
-  //     },
-  //     {
-  //       id: "denied-products",
-  //       title: "Denied Products",
-  //       icon: "",
-  //       path: "/vendor-products/denied-products",
-  //     },
-  //   ],
-  // },
 
   // Quotation Management
   // {
@@ -335,276 +296,216 @@ export const menuItems = [
   {
     id: "promotion-management-title",
     title: "PROMOTION MANAGEMENT",
-    isTitle: true,
-  },
-  {
-    id: "banner-setup",
-    title: "BANNER SETUP",
-    icon: bannerSetupIcon,
-    path: "/banner-setup",
-    roles: ["Vendor"],
-  },
-  {
-    id: "offers",
-    title: "OFFERS",
     icon: LocalOfferOutlined,
-    path: "/offers",
-    roles: ["Vendor"],
-  },
-  // {
-  //   id: "banner-setup",
-  //   title: "BANNER SETUP",
-  //   icon: bannerSetupIcon,
-  //   roles: ["Admin"],
-  //   children: [
-  //     {
-  //       id: "main-banners",
-  //       title: "Main Banners",
-  //       icon: "",
-  //       path: "/banner-setup",
-  //     },
-  //     {
-  //       id: "category-banners",
-  //       title: "Category Banners",
-  //       icon: "",
-  //       path: "/category-banner-setup",
-  //     },
-  //   ],
-  // },
-  {
-    id: "vendor-banner-setup",
-    title: "VENDOR BANNERS",
-    icon: bannerSetupIcon,
-    roles: ["Admin"],
-    children: [
-      {
-        id: "pending-banners",
-        title: "New Banner Request",
-        icon: "",
-        path: "/pending-banner",
-      },
-      {
-        id: "approve-banners",
-        title: "Approve Banners",
-        icon: "",
-        path: "/approve-banners",
-      },
-      {
-        id: "reject-banners",
-        title: "Reject Banners",
-        icon: "",
-        path: "/reject-banners",
-      },
-    ],
-  },
-  {
-    id: "announcement",
-    title: "ANNOUNCEMENT",
-    icon: annoucementIcon,
-    path: "/announcement",
-    roles: ["Admin", "Vendor"],
-  },
-  {
-    id: "subscription",
-    title: "SUBSCRIPTION",
-    icon: CrownIcon,
-    roles: ["Admin"],
-    children: [
-      {
-        id: "add-subscription",
-        title: "Add Subscription",
-        icon: "",
-        path: "/subscription",
-      },
-      {
-        id: "subscription-features",
-        title: "Subscription Features",
-        icon: "",
-        path: "/subscription-features",
-      },
-      {
-        id: "vendor-subscription",
-        title: "Vendor Subscription",
-        icon: "",
-        path: "/vendor-subscription",
-      },
-    ],
-  },
-  {
-    id: "bundles",
-    title: "BUNDLES",
-    icon: BundlesIcon,
-    roles: ["Admin"],
-    children: [
-      {
-        id: "add-bundles",
-        title: "Add Bundle",
-        icon: "",
-        path: "/bundles",
-      },
-      {
-        id: "vendor-bundles",
-        title: "Vendor Bundle",
-        icon: "",
-        path: "/vendor-bundle",
-      },
-    ],
-  },
-  // {
-  //   id: 'bundles',
-  //   title: 'BUNDLES',
-  //   icon: BundlesIcon,
-  //   path: '/bundles',
-  //   roles: ['Admin'],
-  // },
-
-  // Help & Support
-  {
-    id: "help-and-support-title",
-    title: "HELP & SUPPORT",
     isTitle: true,
-  },
-  {
-    id: "inbox",
-    title: "INBOX",
-    icon: inboxIcon,
-    path: "/inbox",
-    roles: ["Vendor"],
-  },
-  {
-    id: "admin-inbox",
-    title: "INBOX",
-    icon: inboxIcon,
-    path: "/admin-inbox",
-    roles: ["Admin"],
-  },
-
-  // Reports & Analysis
-  {
-    id: "reports-analysis-title",
-    title: "REPORTS & ANALYSIS",
-    isTitle: true,
-  },
-  //   commented for that need implement for API integration
-  // {
-  //   id: "sales-transaction",
-  //   title: "SALES & TRANSACTION",
-  //   icon: salesIcon,
-  //   roles: ["Admin"],
-  //   children: [
-  //     {
-  //       id: "earning-report",
-  //       title: "Earning Report",
-  //       icon: "",
-  //       path: "/sales-transaction/earning-report",
-  //     },
-  //     {
-  //       id: "inhouse-sales",
-  //       title: "Inhouse Sales",
-  //       icon: "",
-  //       path: "/sales-transaction/inhouse-sales",
-  //     },
-  //     {
-  //       id: "vendor-sales",
-  //       title: "Vendor Sales",
-  //       icon: "",
-  //       path: "/sales-transaction/vendor-sales",
-  //     },
-  //     {
-  //       id: "transactions-reports",
-  //       title: "Transaction Report",
-  //       icon: "",
-  //       path: "/sales-transaction/transactions-reports",
-  //     },
-  //   ],
-  // },
-  {
-    id: "stock-reports",
-    title: "STOCK REPORTS",
-    icon: reportIcon,
-    path: "/stock-reports",
-    roles: ["Admin", "Vendor"],
-  },
-  {
-    id: "product-reports",
-    title: "PRODUCTS REPORTS",
-    icon: reportIcon,
-    path: "/product-reports",
-    roles: ["Admin", "Vendor"],
-  },
-  {
-    id: "order-reports",
-    title: "ORDER REPORTS",
-    icon: reportIcon,
-    path: "/order-reports",
-    roles: ["Admin", "Vendor"],
-  },
-  {
-    id: "sales-reports",
-    title: "SALES REPORTS",
-    icon: reportIcon,
-    path: "/sales-reports",
-    roles: ["Admin", "Vendor"],
+    permission: "is_promotion_management",
+    children: [
+      {
+        id: "banner-setup",
+        title: "BANNER SETUP",
+        icon: bannerSetupIcon,
+        path: "/banner-setup",
+        roles: ["Vendor"],
+      },
+      {
+        id: "offers",
+        title: "OFFERS",
+        icon: LocalOfferOutlined,
+        path: "/offers",
+        roles: ["Vendor"],
+      },
+      // {
+      //   id: "banner-setup",
+      //   title: "BANNER SETUP",
+      //   icon: bannerSetupIcon,
+      //   roles: ["Admin"],
+      //   children: [
+      //     {
+      //       id: "main-banners",
+      //       title: "Main Banners",
+      //       icon: "",
+      //       path: "/banner-setup",
+      //     },
+      //     {
+      //       id: "category-banners",
+      //       title: "Category Banners",
+      //       icon: "",
+      //       path: "/category-banner-setup",
+      //     },
+      //   ],
+      // },
+      {
+        id: "vendor-banner-setup",
+        title: "VENDOR BANNERS",
+        icon: bannerSetupIcon,
+        roles: ["Admin"],
+        children: [
+          {
+            id: "pending-banners",
+            title: "New Banner Request",
+            icon: "",
+            path: "/pending-banner",
+          },
+          {
+            id: "approve-banners",
+            title: "Approve Banners",
+            icon: "",
+            path: "/approve-banners",
+          },
+          {
+            id: "reject-banners",
+            title: "Reject Banners",
+            icon: "",
+            path: "/reject-banners",
+          },
+        ],
+      },
+      {
+        id: "announcement",
+        title: "ANNOUNCEMENT",
+        icon: annoucementIcon,
+        path: "/announcement",
+        roles: ["Admin", "Vendor"],
+      },
+      {
+        id: "subscription",
+        title: "SUBSCRIPTION",
+        icon: CrownIcon,
+        roles: ["Admin"],
+        children: [
+          {
+            id: "add-subscription",
+            title: "Add Subscription",
+            icon: "",
+            path: "/subscription",
+          },
+          {
+            id: "vendor-subscription",
+            title: "Vendor Subscription",
+            icon: "",
+            path: "/vendor-subscription",
+          },
+        ],
+      },
+      {
+        id: "bundles",
+        title: "BUNDLES",
+        icon: BundlesIcon,
+        roles: ["Admin"],
+        children: [
+          {
+            id: "add-bundles",
+            title: "Add Bundle",
+            icon: "",
+            path: "/bundles",
+          },
+          {
+            id: "vendor-bundles",
+            title: "Vendor Bundle",
+            icon: "",
+            path: "/vendor-bundle",
+          },
+        ],
+      },
+      // {
+      //   id: 'bundles',
+      //   title: 'BUNDLES',
+      //   icon: BundlesIcon,
+      //   path: '/bundles',
+      //   roles: ['Admin'],
+      // },
+    ],
   },
 
   // User Management
   {
     id: "user-management-title",
     title: "USER MANAGEMENT",
+    icon: customerIcon,
     isTitle: true,
     roles: ["Admin"],
-  },
-  {
-    id: "customers",
-    title: "CUSTOMERS",
-    icon: customerIcon,
-    roles: ["Admin"],
+    permission: "is_user_management",
     children: [
       {
-        id: "customer-list",
-        title: "Customer List",
-        icon: "",
-        path: "/customers/customer-list",
+        id: "customers",
+        title: "CUSTOMERS",
+        icon: customerIcon,
+        roles: ["Admin"],
+        children: [
+          {
+            id: "customer-list",
+            title: "Customer List",
+            icon: "",
+            path: "/customers/customer-list",
+          },
+          {
+            id: "customer-reviews",
+            title: "Customer Reviews",
+            icon: "",
+            path: "/customers/customer-reviews",
+          },
+        ],
       },
       {
-        id: "customer-reviews",
-        title: "Customer Reviews",
-        icon: "",
-        path: "/customers/customer-reviews",
+        id: "vendors",
+        title: "VENDORS",
+        icon: vendorsIcon,
+        roles: ["Admin"],
+        children: [
+          {
+            id: "vendors-list",
+            title: "Vendor Management",
+            icon: "",
+            path: "/vendors/vendors-list",
+          },
+          {
+            id: "add-new-vendors",
+            title: "Add New Vendor",
+            icon: "",
+            path: "/vendors/add-new-vendors",
+          },
+        ],
+      },
+      {
+        id: "employees",
+        title: "EMPLOYEES",
+        icon: employeesIcon,
+        roles: ["Admin"],
+        children: [
+          {
+            id: "employee-role-setup",
+            title: "Employee Role Setup",
+            icon: "",
+            path: "/employees/employee-role-setup",
+          },
+        ],
       },
     ],
   },
+
+  ...reportMenuItems,
+
+  // Help & Support
   {
-    id: "vendors",
-    title: "VENDORS",
-    icon: vendorsIcon,
-    roles: ["Admin"],
+    id: "help-and-support-title",
+    title: "HELP & SUPPORT",
+    icon: inboxIcon,
+    isTitle: true,
+    permission: "is_help_and_support",
     children: [
       {
-        id: "add-new-vendors",
-        title: "Add New Vendor",
-        icon: "",
-        path: "/vendors/add-new-vendors",
+        id: "inbox",
+        title: "INBOX",
+        icon: inboxIcon,
+        path: "/inbox",
+        roles: ["Vendor"],
       },
       {
-        id: "vendors-list",
-        title: "Vendor List",
-        icon: "",
-        path: "/vendors/vendors-list",
-      },
-    ],
-  },
-  {
-    id: "employees",
-    title: "EMPLOYEES",
-    icon: employeesIcon,
-    roles: ["Admin"],
-    children: [
-      {
-        id: "employee-role-setup",
-        title: "Employee Role Setup",
-        icon: "",
-        path: "/employees/employee-role-setup",
+        id: "admin-inbox",
+        title: "INBOX",
+        icon: inboxIcon,
+        path: "/admin-inbox",
+        roles: ["Admin"],
       },
     ],
   },
@@ -613,39 +514,43 @@ export const menuItems = [
   {
     id: "system-settings-title",
     title: "SYSTEM SETTINGS",
-    isTitle: true,
-  },
-  {
-    id: "business-setup",
-    title: "BUSINESS SETUP",
     icon: businessSetupIcon,
-    roles: ["Vendor"],
+    isTitle: true,
+    permission: "is_system_settings",
     children: [
       {
-        id: "settings",
-        title: "Settings",
-        icon: "",
-        path: "/settings",
-      },
-    ],
-  },
-  {
-    id: "system-setup",
-    title: "SYSTEM SETUP",
-    icon: systemSetupIcon,
-    roles: ["Admin"],
-    children: [
-      {
-        id: "exchange-rates",
-        title: "Currency Exchange Rates",
-        icon: "",
-        path: "/system-setup/exchange-rates",
+        id: "business-setup",
+        title: "BUSINESS SETUP",
+        icon: businessSetupIcon,
+        roles: ["Vendor"],
+        children: [
+          {
+            id: "settings",
+            title: "Settings",
+            icon: "",
+            path: "/settings",
+          },
+        ],
       },
       {
-        id: "email-configuration",
-        title: "Email Configuration",
-        icon: "",
-        path: "/system-setup/email-configuration",
+        id: "system-setup",
+        title: "SYSTEM SETUP",
+        icon: systemSetupIcon,
+        roles: ["Admin"],
+        children: [
+          {
+            id: "exchange-rates",
+            title: "Currency Exchange Rates",
+            icon: "",
+            path: "/system-setup/exchange-rates",
+          },
+          {
+            id: "email-configuration",
+            title: "Email Configuration",
+            icon: "",
+            path: "/system-setup/email-configuration",
+          },
+        ],
       },
     ],
   },

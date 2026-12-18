@@ -1,3 +1,5 @@
+import OrderStatusChip from '../../../components/Orders/OrderStatusChip';
+import { orderStatuses } from '../../../config/orderStatuses';
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
@@ -59,7 +61,6 @@ import {
   Layers,
   ChevronRight,
   Eye,
-  TrendingUp,
   Sparkles,
   Calendar,
   ShieldCheck,
@@ -69,7 +70,7 @@ import {
   useDashboardUserName,
   useOrderShopId,
 } from "../../../hooks/useSpecialData";
-import { useUserId } from "../../../hooks/useUserData";
+import { useSessionCutoff, useUserId, useVendorId } from "../../../hooks/useUserData";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 const CUSTOMER_URL = import.meta.env.VITE_CUSTOMER_URL;
@@ -121,6 +122,8 @@ export default function BizzDashboard() {
   const userName = useDashboardUserName();
   const shopId = useOrderShopId();
   const userId = useUserId();
+  const vendorId = useVendorId();
+  const { firstLogin } = useSessionCutoff();
 
   const authUser = useSelector((state) => state.auth?.userData);
   const shopDetails = authUser?.shop;
@@ -243,7 +246,7 @@ export default function BizzDashboard() {
 
   // Fetch recent orders for quick operational view
   const fetchRecentOrders = useCallback(async () => {
-    if (!shopId && !userId) return;
+    if (shopId === null || vendorId === null) return;
     setRecentOrdersLoading(true);
     try {
       const response = await apiPost({
@@ -252,8 +255,8 @@ export default function BizzDashboard() {
           limit: 6,
           page: 1,
           status: "",
-          order_type: "VENDOR",
-          vendor_id: userId,
+          order_type: vendorId ? "VENDOR" : "",
+          vendor_id: vendorId,
           shop_id: shopId,
         },
       });
@@ -280,7 +283,7 @@ export default function BizzDashboard() {
     } finally {
       setRecentOrdersLoading(false);
     }
-  }, [shopId, userId]);
+  }, [shopId, vendorId]);
 
   // Fetch pending refunds & low stock alerts
   const fetchAuxiliaryAlerts = useCallback(async () => {
@@ -357,64 +360,6 @@ export default function BizzDashboard() {
       completionRate,
     };
   }, [earningChartData, dashboardData]);
-
-  // Professional status chip helper with restrained, matching semantic tints
-  const getStatusChipProps = (status) => {
-    const s = String(status || "").toUpperCase();
-
-    if (s.includes("DELIVERED") || s.includes("COMPLETED")) {
-      return {
-        dotColor: "#059669",
-        bgColor: "rgba(16, 185, 129, 0.08)",
-        textColor: "#047857",
-        borderColor: "rgba(16, 185, 129, 0.2)",
-        label: s.replace(/_/g, " "),
-      };
-    }
-    if (s.includes("PENDING")) {
-      return {
-        dotColor: "#d97706",
-        bgColor: "rgba(245, 158, 11, 0.08)",
-        textColor: "#b45309",
-        borderColor: "rgba(245, 158, 11, 0.2)",
-        label: s.replace(/_/g, " "),
-      };
-    }
-    if (s.includes("PACKAG") || s.includes("PROCESS")) {
-      return {
-        dotColor: "#4f46e5",
-        bgColor: "rgba(99, 102, 241, 0.08)",
-        textColor: "#4338ca",
-        borderColor: "rgba(99, 102, 241, 0.2)",
-        label: s.replace(/_/g, " "),
-      };
-    }
-    if (s.includes("OUT") || s.includes("TRANSIT") || s.includes("DELIVERY")) {
-      return {
-        dotColor: "#0284c7",
-        bgColor: "rgba(14, 165, 233, 0.08)",
-        textColor: "#0369a1",
-        borderColor: "rgba(14, 165, 233, 0.2)",
-        label: s.replace(/_/g, " "),
-      };
-    }
-    if (s.includes("CANCEL") || s.includes("FAIL") || s.includes("RETURN")) {
-      return {
-        dotColor: "#dc2626",
-        bgColor: "rgba(239, 68, 68, 0.08)",
-        textColor: "#b91c1c",
-        borderColor: "rgba(239, 68, 68, 0.2)",
-        label: s.replace(/_/g, " "),
-      };
-    }
-    return {
-      dotColor: "#64748b",
-      bgColor: "rgba(100, 116, 139, 0.08)",
-      textColor: "#475569",
-      borderColor: "rgba(100, 116, 139, 0.2)",
-      label: s.replace(/_/g, " "),
-    };
-  };
 
   const handleOpenStore = () => {
     if (shopDetails?.slug && CUSTOMER_URL) {
@@ -550,6 +495,11 @@ export default function BizzDashboard() {
 
   return (
     <Container maxWidth="xl" sx={{ pt: 3, pb: 6, px: { xs: 2, sm: 3 } }}>
+      {authUser?.role === "vendor" && authUser.roleType !== "sub-vendor" && (
+        <Button sx={{ mb: 2 }} onClick={() => navigate(firstLogin ? "/catalog/browse" : "/catalog/browse?new=true")}>
+          {firstLogin ? "Browse the wholesale catalog" : "View catalog products added since your last login"}
+        </Button>
+      )}
       {/* 1. PROFESSIONAL E-COMMERCE HERO HEADER */}
       <Paper
         elevation={0}
@@ -927,6 +877,7 @@ export default function BizzDashboard() {
           gap: 1,
           overflowX: "auto",
           whiteSpace: "nowrap",
+          "& .MuiButton-root": { flexShrink: 0 },
           "&::-webkit-scrollbar": { height: 3 },
           "&::-webkit-scrollbar-thumb": { backgroundColor: "rgba(0,0,0,0.1)", borderRadius: 4 },
         }}
@@ -1389,9 +1340,9 @@ export default function BizzDashboard() {
           boxShadow: "0 1px 3px rgba(0,0,0,0.02)",
         }}
       >
-        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
+        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1, mb: 2 }}>
           <Box>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
               <Typography variant="subtitle1" fontWeight={700} color="text.primary">
                 Order Fulfillment Pipeline
               </Typography>
@@ -1428,56 +1379,23 @@ export default function BizzDashboard() {
           </Button>
         </Box>
 
-        {/* 5 Progressive Pipeline Stage Cards */}
         <Grid container spacing={1.5}>
           {[
-            {
-              label: "Pending",
-              count: orders.pendingCount,
-              icon: <Clock size={16} />,
-              path: "/orders/pending",
-              accentColor: "#f59e0b",
-              tintBg: "rgba(245, 158, 11, 0.06)",
-              statusDesc: "Awaiting confirmation",
-            },
-            {
-              label: "Packaging",
-              count: orders.packagingCount,
-              icon: <Boxes size={16} />,
-              path: "/orders/packaging",
-              accentColor: "#6366f1",
-              tintBg: "rgba(99, 102, 241, 0.06)",
-              statusDesc: "Ready for boxing",
-            },
-            {
-              label: "Out for Delivery",
-              count: orders.outOfDeliveryCount,
-              icon: <Truck size={16} />,
-              path: "/orders/out-of-delivery",
-              accentColor: "#0284c7",
-              tintBg: "rgba(2, 132, 199, 0.06)",
-              statusDesc: "With courier partner",
-            },
-            {
-              label: "Delivered",
-              count: orders.deliveredCount,
-              icon: <PackageCheck size={16} />,
-              path: "/orders/delivered",
-              accentColor: "#059669",
-              tintBg: "rgba(5, 150, 105, 0.06)",
-              statusDesc: "Handed over to customer",
-            },
-            {
-              label: "Completed",
-              count: orders.completedCount,
-              icon: <CheckCircle2 size={16} />,
-              path: "/orders/completed",
-              accentColor: "#10b981",
-              tintBg: "rgba(16, 185, 129, 0.06)",
-              statusDesc: "Settled & finalized",
-            },
-          ].map((stage, idx) => (
-            <Grid item xs={6} sm={4} md={2.4} key={idx}>
+            { status: 'PENDING', icon: <Clock size={16} />, statusDesc: 'Awaiting confirmation' },
+            { status: 'CONFIRMED', icon: <CheckCircle2 size={16} />, statusDesc: 'Ready to process' },
+            { status: 'PROCESSING', icon: <Boxes size={16} />, statusDesc: 'Preparing package' },
+            { status: 'DISPATCHED', icon: <Truck size={16} />, statusDesc: 'With courier' },
+            { status: 'DELIVERED', icon: <PackageCheck size={16} />, statusDesc: 'Delivered to customer' },
+            { status: 'HAND_OVER', icon: <CheckCircle2 size={16} />, statusDesc: 'Cash handed over' },
+          ].map(({ status, icon, statusDesc }) => {
+            const { label, count, color, background } = orderStatuses[status];
+            const stage = {
+              label, icon, statusDesc, count: orders[count] ?? 0,
+              path: '/orders/' + status.toLowerCase().replaceAll('_', '-'),
+              accentColor: color, tintBg: background,
+            };
+            return (
+            <Grid item xs={6} sm={4} md={2} key={status}>
               <Box
                 onClick={() => navigate(stage.path)}
                 sx={{
@@ -1507,16 +1425,6 @@ export default function BizzDashboard() {
                       {stage.label}
                     </Typography>
                   </Box>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      fontWeight: 700,
-                      color: "text.disabled",
-                      fontSize: "0.68rem",
-                    }}
-                  >
-                    0{idx + 1}
-                  </Typography>
                 </Box>
 
                 <Typography variant="h5" fontWeight={800} sx={{ color: "text.primary", mb: 0.25 }}>
@@ -1528,7 +1436,8 @@ export default function BizzDashboard() {
                 </Typography>
               </Box>
             </Grid>
-          ))}
+            );
+          })}
         </Grid>
 
         {/* Muted Exceptions Footer */}
@@ -1540,7 +1449,7 @@ export default function BizzDashboard() {
           <Chip
             size="small"
             icon={<XCircle size={13} color="#dc2626" />}
-            label={`Canceled: ${orders.canceledCount}`}
+            label={`Cancelled: ${orders.canceledCount}`}
             onClick={() => navigate("/orders/canceled")}
             sx={{
               fontWeight: 600,
@@ -1569,10 +1478,13 @@ export default function BizzDashboard() {
               "&:hover": { borderColor: "#ea580c", color: "#ea580c" },
             }}
           />
+          <Chip size="small" variant="outlined"
+            label={`Delivery Not Complete: ${orders.deliveryNotCompleteCount ?? 0}`}
+            onClick={() => navigate("/orders/delivery-not-complete")} />
           <Chip
             size="small"
             icon={<AlertCircle size={13} color="#d97706" />}
-            label={`Failed Delivery: ${orders.failedToDeliverCount}`}
+            label={`Failed to Deliver: ${orders.failedToDeliverCount}`}
             onClick={() => navigate("/orders/failed-to-deliver")}
             sx={{
               fontWeight: 600,
@@ -1789,7 +1701,7 @@ export default function BizzDashboard() {
                         allowDecimals={false}
                       />
                       <RechartsTooltip
-                        formatter={(val, name) => [`${val} orders`, name === "Order" ? "Total Orders" : "Completed"]}
+                        formatter={(val, name) => [`${val} orders`, name === "Order" ? "Total Orders" : "Fulfilled"]}
                         contentStyle={{
                           backgroundColor: theme.palette.background.paper,
                           border: `1px solid ${theme.palette.divider}`,
@@ -1810,7 +1722,7 @@ export default function BizzDashboard() {
                       <Area
                         type="monotone"
                         dataKey="CompleteOrder"
-                        name="Completed"
+                        name="Fulfilled"
                         stroke="#10b981"
                         fill="transparent"
                         strokeDasharray="4 4"
@@ -1875,6 +1787,8 @@ export default function BizzDashboard() {
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: 1,
                   }}
                 >
                   <Typography variant="body2" fontWeight={500} color="text.secondary">
@@ -1895,6 +1809,8 @@ export default function BizzDashboard() {
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: 1,
                   }}
                 >
                   <Typography variant="body2" fontWeight={500} color="text.secondary">
@@ -1915,6 +1831,8 @@ export default function BizzDashboard() {
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: 1,
                   }}
                 >
                   <Typography variant="body2" fontWeight={600} color="primary.main">
@@ -1935,6 +1853,8 @@ export default function BizzDashboard() {
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: 1,
                   }}
                 >
                   <Typography variant="body2" fontWeight={500} color="text.secondary">
@@ -1991,6 +1911,8 @@ export default function BizzDashboard() {
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
+                flexWrap: "wrap",
+                gap: 1,
                 mb: 2,
               }}
             >
@@ -2019,7 +1941,7 @@ export default function BizzDashboard() {
             </Box>
 
             <TableContainer sx={{ overflowX: "auto" }}>
-              <Table size="small">
+              <Table size="small" sx={{ minWidth: 640 }}>
                 <TableHead>
                   <TableRow sx={{ bgcolor: "action.hover" }}>
                     <TableCell sx={{ fontWeight: 700, fontSize: "0.72rem", color: "text.secondary", py: 1.25, textTransform: "uppercase" }}>Order ID</TableCell>
@@ -2044,7 +1966,6 @@ export default function BizzDashboard() {
                     ))
                   ) : recentOrders.length > 0 ? (
                     recentOrders.map((row) => {
-                      const chip = getStatusChipProps(row.status);
                       return (
                         <TableRow key={row.id} hover sx={{ "&:last-child td, &:last-child th": { border: 0 } }}>
                           <TableCell sx={{ fontWeight: 700, fontSize: "0.8125rem", color: "text.primary" }}>
@@ -2076,31 +1997,7 @@ export default function BizzDashboard() {
                             {formatCurrency(row.total)}
                           </TableCell>
                           <TableCell>
-                            <Box
-                              sx={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: 0.6,
-                                px: 1,
-                                py: 0.3,
-                                borderRadius: 1.5,
-                                bgcolor: chip.bgColor,
-                                border: "1px solid",
-                                borderColor: chip.borderColor,
-                              }}
-                            >
-                              <Box
-                                sx={{
-                                  width: 5,
-                                  height: 5,
-                                  borderRadius: "50%",
-                                  bgcolor: chip.dotColor,
-                                }}
-                              />
-                              <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: chip.textColor }}>
-                                {chip.label}
-                              </Typography>
-                            </Box>
+                            <OrderStatusChip status={row.status} />
                           </TableCell>
                           <TableCell align="right">
                             <Tooltip title="View order details">
@@ -2219,6 +2116,7 @@ export default function BizzDashboard() {
                         sx={{
                           width: 22,
                           height: 22,
+                          flexShrink: 0,
                           borderRadius: "50%",
                           bgcolor: idx === 0 ? "rgba(245, 158, 11, 0.15)" : "action.hover",
                           color: idx === 0 ? "#b45309" : "text.secondary",
@@ -2235,7 +2133,7 @@ export default function BizzDashboard() {
                         src={`${BASE_URL}/media/${item.product_image || item.shop_image}?type=brand`}
                         alt={item.product_name}
                         variant="rounded"
-                        sx={{ width: 40, height: 40, borderRadius: 1.5, bgcolor: "action.hover" }}
+                        sx={{ width: 40, height: 40, flexShrink: 0, borderRadius: 1.5, bgcolor: "action.hover" }}
                       >
                         <Package size={18} />
                       </Avatar>
@@ -2252,6 +2150,7 @@ export default function BizzDashboard() {
                         label={`${item.total_sold || 0} sold`}
                         sx={{
                           height: 22,
+                          flexShrink: 0,
                           fontSize: "0.72rem",
                           fontWeight: 700,
                           bgcolor: alpha(theme.palette.primary.main, 0.08),
@@ -2292,6 +2191,7 @@ export default function BizzDashboard() {
                         sx={{
                           width: 22,
                           height: 22,
+                          flexShrink: 0,
                           borderRadius: "50%",
                           bgcolor: idx === 0 ? "rgba(99, 102, 241, 0.15)" : "action.hover",
                           color: idx === 0 ? "#4338ca" : "text.secondary",
@@ -2308,7 +2208,7 @@ export default function BizzDashboard() {
                         src={`${BASE_URL}/media/${item.product_image}?type=brand`}
                         alt={item.product_name}
                         variant="rounded"
-                        sx={{ width: 40, height: 40, borderRadius: 1.5, bgcolor: "action.hover" }}
+                        sx={{ width: 40, height: 40, flexShrink: 0, borderRadius: 1.5, bgcolor: "action.hover" }}
                       >
                         <Package size={18} />
                       </Avatar>
@@ -2325,6 +2225,7 @@ export default function BizzDashboard() {
                         label={`${item.order_count || 0} orders`}
                         sx={{
                           height: 22,
+                          flexShrink: 0,
                           fontSize: "0.72rem",
                           fontWeight: 700,
                           bgcolor: "rgba(99, 102, 241, 0.08)",
@@ -2365,6 +2266,7 @@ export default function BizzDashboard() {
                         sx={{
                           width: 22,
                           height: 22,
+                          flexShrink: 0,
                           borderRadius: "50%",
                           bgcolor: idx === 0 ? "rgba(16, 185, 129, 0.15)" : "action.hover",
                           color: idx === 0 ? "#047857" : "text.secondary",
@@ -2383,6 +2285,7 @@ export default function BizzDashboard() {
                         sx={{
                           width: 40,
                           height: 40,
+                          flexShrink: 0,
                           bgcolor: alpha(theme.palette.primary.main, 0.12),
                           color: "primary.main",
                           fontSize: "0.85rem",
@@ -2399,7 +2302,7 @@ export default function BizzDashboard() {
                           {item.email || "Registered customer"}
                         </Typography>
                       </Box>
-                      <Typography variant="subtitle2" fontWeight={800} color="#059669">
+                      <Typography variant="subtitle2" fontWeight={800} color="#059669" sx={{ flexShrink: 0 }}>
                         {formatCurrency(item.total_purchase_amount)}
                       </Typography>
                     </Box>

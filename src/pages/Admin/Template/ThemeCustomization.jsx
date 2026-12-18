@@ -1,8 +1,8 @@
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Box, Grid, Typography } from "@mui/material";
 import { TemplateColorPalettes } from "../../../utils/constant";
-import { createIcon } from "../../../utils/IconHelper";
-import { templateImageMap } from "./TemplateImageMap";
+import { createIcon } from "../../../utils/iconHelper";
+import { templateImageMap } from "./templateImageMap";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setAllThemeData, setSelectedPalette, } from "../../../reducers/palletteReducer";
@@ -699,6 +699,7 @@ function ThemeCustomization() {
                             onClick={handleSaveChanges}
                             loading={isSaving}
                             sx={{
+                                width: { xs: "100%", sm: "auto" },
                                 backgroundColor: "#00bcd4",
                                 color: "white",
                                 px: 4,

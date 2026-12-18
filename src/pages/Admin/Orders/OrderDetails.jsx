@@ -47,7 +47,7 @@ function OrderDetails() {
 
         // Transforming API data to match component requirements
         const overviewData = {
-          currency: data.orderProducts?.[0]?.product?.shop?.display_currency || 'LKR',
+          currency: data.currency || data.orderProducts?.[0]?.product?.shop?.display_currency || 'LKR',
           id: data.order_id,
           date: new Date(data.created_datetime).toLocaleDateString(),
           time: new Date(data.created_datetime).toLocaleTimeString(),
@@ -56,8 +56,7 @@ function OrderDetails() {
           paymentStatus: data.payment_status,
           shippingMethod: data.shipping_method,
           trackingId: data.tracking_id,
-          deliveryProvider: data.delivery_provider,
-          waybill: data.koombiyo_waybill,
+          waybill: data.waybill_number,
           items: data.orderProducts.map((product) => {
             return {
               name: product.product.name,
@@ -251,7 +250,7 @@ function OrderDetails() {
 
       <Grid container spacing={2} style={{ height: '100%' }}>
         {/* Left Column (OrderOverview and OrderInvoice) */}
-        <Grid item xs={8} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+        <Grid item xs={12} md={8} style={{ display: 'flex', flexDirection: 'column', height: '100%', minWidth: 0 }}>
           <Box sx={{ flex: 1, height: '100%', marginBottom: 2 }}>
             <OrderOverview orderData={orderData.overviewData} invoice_data={orderData.invoiceData} />
           </Box>
@@ -261,13 +260,12 @@ function OrderDetails() {
         </Grid>
 
         {/* Right Column (OrderShipping, OrderPaymentSlip, CustomerInfo, ShippingAddress, BillingAddress, ShopInfo) */}
-        <Grid item xs={4} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+        <Grid item xs={12} md={4} style={{ display: 'flex', flexDirection: 'column', height: '100%', minWidth: 0 }}>
           <Box sx={{ flex: 1, marginBottom: 2 }}>
             <OrderShipping
-              initialValues={{
-                orderStatus: orderData.overviewData.status,
-                paymentStatus: orderData.overviewData.paymentStatus,
-              }}
+              order={orderData.overviewData}
+              total={orderData.invoiceData.total}
+              onUpdated={fetchOrderDetails}
             />
           </Box>
 
@@ -296,7 +294,7 @@ function OrderDetails() {
                   flexDirection: 'column',
                 }}
               >
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
                   <Typography variant="h6" color="text.primary">
                     Pickup Location
                   </Typography>

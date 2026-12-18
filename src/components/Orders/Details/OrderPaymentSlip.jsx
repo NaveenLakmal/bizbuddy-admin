@@ -36,6 +36,7 @@ function OrderPaymentSlip({
   paymentStatus,
   transactionReference,
   paymentNotes,
+  sx,
 }) {
   const theme = useTheme();
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -93,9 +94,10 @@ function OrderPaymentSlip({
         backgroundColor: theme.palette.background.paper,
         boxShadow: 1,
         borderRadius: 2,
-        padding: 2.5,
+        padding: { xs: 2, sm: 2.5 },
         display: 'flex',
         flexDirection: 'column',
+        ...sx,
       }}
     >
       {/* Header */}
@@ -104,6 +106,8 @@ function OrderPaymentSlip({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 1,
           marginBottom: 2,
         }}
       >
@@ -118,7 +122,7 @@ function OrderPaymentSlip({
 
       {/* Payment Meta Details */}
       <Stack spacing={1.2} sx={{ marginBottom: 2 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
           <Typography variant="body2" color="text.secondary">
             Payment Method:
           </Typography>
@@ -132,11 +136,11 @@ function OrderPaymentSlip({
         </Box>
 
         {transactionReference && (
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
             <Typography variant="body2" color="text.secondary">
               Reference No:
             </Typography>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, minWidth: 0, maxWidth: '100%' }}>
               <Typography
                 variant="body2"
                 sx={{
@@ -146,6 +150,7 @@ function OrderPaymentSlip({
                   px: 0.8,
                   py: 0.2,
                   borderRadius: 1,
+                  wordBreak: 'break-all',
                 }}
               >
                 {transactionReference}
@@ -246,7 +251,7 @@ function OrderPaymentSlip({
                 </Box>
               </Box>
 
-              <Box sx={{ display: 'flex', gap: 1, mt: 0.5 }}>
+              <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 1, mt: 0.5 }}>
                 <Button
                   variant="outlined"
                   size="small"
@@ -345,7 +350,7 @@ function OrderPaymentSlip({
                 </Box>
               </Box>
 
-              <Box sx={{ p: 1.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Box sx={{ p: 1.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
                 <Typography
                   variant="caption"
                   color="text.secondary"
@@ -353,7 +358,7 @@ function OrderPaymentSlip({
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
-                    maxWidth: 180,
+                    maxWidth: { xs: '60%', sm: 180 },
                   }}
                 >
                   {slipFileName}
@@ -406,8 +411,10 @@ function OrderPaymentSlip({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 1,
             py: 1.5,
-            px: 2.5,
+            px: { xs: 2, sm: 2.5 },
             borderBottom: `1px solid ${theme.palette.divider}`,
           }}
         >
@@ -445,16 +452,15 @@ function OrderPaymentSlip({
             justifyContent: 'center',
             alignItems: 'center',
             backgroundColor: theme.palette.mode === 'dark' ? '#0f172a' : '#f1f5f9',
-            minHeight: isPdf ? 550 : 350,
+            minHeight: isPdf ? { xs: 360, sm: 550 } : { xs: 220, sm: 350 },
           }}
         >
           {isPdf ? (
-            <iframe
+            <Box
+              component="iframe"
               src={slipUrl}
               title="Bank Slip PDF"
-              width="100%"
-              height="600px"
-              style={{ border: 'none' }}
+              sx={{ width: '100%', height: { xs: '60vh', sm: 600 }, border: 'none' }}
             />
           ) : (
             <Box
@@ -496,6 +502,7 @@ OrderPaymentSlip.propTypes = {
   paymentStatus: PropTypes.string,
   transactionReference: PropTypes.string,
   paymentNotes: PropTypes.string,
+  sx: PropTypes.object,
 };
 
 OrderPaymentSlip.defaultProps = {

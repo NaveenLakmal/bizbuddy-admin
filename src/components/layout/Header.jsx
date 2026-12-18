@@ -19,10 +19,9 @@ import {
 } from "@mui/material";
 import { Menu as MenuIcon } from "lucide-react";
 import DownArrowIcon from "../../assets/icons/down-arrow.png";
-import CartIcon from "../../assets/icons/cart.png";
-import MessageIcon from "../../assets/icons/message.png";
-import WebIcon from "../../assets/icons/web.png";
+import { Chat, ShoppingCart } from "@mui/icons-material";
 import Logo from "../../assets/images/Logo.png";
+import DropshipNotificationMenu from "./DropshipNotificationMenu";
 
 // Import custom hooks for user role and user role ID
 import {
@@ -30,7 +29,7 @@ import {
   useUserName,
   useUserEmail,
   useUserImage,
-  useUserType,
+  useIsSuperAdmin,
 } from "../../hooks/useUserData";
 import { useOrderUserId } from "../../hooks/useSpecialData";
 import { apiPost } from "../../api/apiManager";
@@ -40,8 +39,6 @@ import { apiPost } from "../../api/apiManager";
  * @param {string} email - The email address to obfuscate.
  * @returns {string} The obfuscated email address.
  */
-
-const CUSTOMER_URL = import.meta.env.VITE_CUSTOMER_URL;
 
 function obfuscateEmail(email) {
   const [localPart, domain] = email.split("@"); // Split into local part and domain
@@ -71,7 +68,7 @@ export const Header = ({ onSidebarToggle }) => {
   const [avatarImage, setAvatarImage] = useState(""); // Default avatar image URL
 
   const userRole = useUserRole();
-  const userType = useUserType();
+  const isSuperAdmin = useIsSuperAdmin();
   const userName = useUserName();
   const userEmail = useUserEmail();
   const userId = useOrderUserId();
@@ -98,10 +95,6 @@ export const Header = ({ onSidebarToggle }) => {
   const handleClickSettings = () => {
     navigate("/settings");
     setAnchorEl(null);
-  };
-
-  const handleClick = () => {
-    window.open(CUSTOMER_URL, "_blank");
   };
 
   const fetchOrderCounts = async () => {
@@ -193,12 +186,15 @@ export const Header = ({ onSidebarToggle }) => {
     // If userRole, userName, or userEmail is null, we are still waiting for the data to load
     if (userRole && userName && userEmail && userId !== null) {
       setLoading(false);
-      fetchOrderCounts();
+      if (isSuperAdmin) fetchOrderCounts();
       fetchInboxCounts();
       setObfuscatedEmail(obfuscateEmail(userEmail)); // Obfuscate the email
     }
+    if (!isSuperAdmin) return;
+    window.addEventListener('order-status-changed', fetchOrderCounts);
+    return () => window.removeEventListener('order-status-changed', fetchOrderCounts);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userRole, userName, userEmail, userId]);
+  }, [userRole, userName, userEmail, userId, isSuperAdmin]);
 
   useEffect(() => {
     if (userImage) {
@@ -256,6 +252,8 @@ export const Header = ({ onSidebarToggle }) => {
     <AppBar
       position="fixed"
       sx={{
+        bgcolor: theme.palette.custom.sidebar.background,
+        color: theme.palette.custom.sidebar.textColor,
         zIndex: theme.zIndex.drawer + 1,
         transition: theme.transitions.create(["margin", "width"], {
           easing: theme.transitions.easing.sharp,
@@ -263,14 +261,14 @@ export const Header = ({ onSidebarToggle }) => {
         }),
       }}
     >
-      <Toolbar>
+      <Toolbar sx={{ px: { xs: 1, sm: 3 }, minHeight: { xs: 56, sm: 64 } }}>
         <IconButton
           color="inherit"
           aria-label="open drawer"
           edge="start"
           onClick={onSidebarToggle} // Trigger the toggle
           sx={{
-            mr: 2,
+            mr: { xs: 0.5, sm: 2 },
             "&:focus": {
               outline: "none",
             },
@@ -278,11 +276,16 @@ export const Header = ({ onSidebarToggle }) => {
         >
           <MenuIcon />
         </IconButton>
-        <img src={Logo} alt="Logo" style={{ width: "auto", height: 50 }} />{" "}
+        <Box
+          component="img"
+          src={Logo}
+          alt="Logo"
+          sx={{ width: "auto", height: { xs: 40, sm: 50 }, flexShrink: 0 }}
+        />{" "}
         {/* Display the logo */}
         <Box sx={{ flexGrow: 1 }} />
         <Box
-          sx={{ display: "flex", alignItems: "center", gap: { xs: 1, sm: 2 } }}
+          sx={{ display: "flex", alignItems: "center", gap: { xs: 0, sm: 2 }, minWidth: 0 }}
         >
           {/* Removed empty Tooltip (was causing children undefined warning). Re-enable by uncommenting IconButton */}
           <Tooltip
@@ -295,36 +298,43 @@ export const Header = ({ onSidebarToggle }) => {
             <span />
           </Tooltip>
 
+          {userRole === "Vendor" && <DropshipNotificationMenu userRole={userRole} />}
+
           <Tooltip title={MessageIconTitle} placement="bottom">
             <IconButton
               onClick={handleMessageClick}
+              color="inherit"
+              aria-label="Open inbox"
               sx={{
+                color: "common.white",
                 "&:focus": {
                   outline: "none",
                 },
               }}
             >
               <Badge badgeContent={inboxCount} color="error">
-                <img src={MessageIcon} style={{ width: 24, height: 24 }} />
+                <Chat />
               </Badge>
             </IconButton>
           </Tooltip>
 
-          <Tooltip title="Pending Orders" placement="bottom">
-            <IconButton
-              color="inherit"
-              onClick={handleCartClick}
-              sx={{
-                "&:focus": {
-                  outline: "none",
-                },
-              }}
-            >
-              <Badge badgeContent={pendingOrders} color="error">
-                <img src={CartIcon} style={{ width: 24, height: 24 }} />
-              </Badge>
-            </IconButton>
-          </Tooltip>
+          {isSuperAdmin && (
+            <Tooltip title="Pending Orders" placement="bottom">
+              <IconButton
+                color="inherit"
+                onClick={handleCartClick}
+                sx={{
+                  "&:focus": {
+                    outline: "none",
+                  },
+                }}
+              >
+                <Badge badgeContent={pendingOrders} color="error">
+                  <ShoppingCart />
+                </Badge>
+              </IconButton>
+            </Tooltip>
+          )}
 
           <IconButton
             edge="end"
@@ -335,23 +345,30 @@ export const Header = ({ onSidebarToggle }) => {
                 outline: "none",
               },
               borderRadius: 10,
+              minWidth: 0,
+              px: { xs: 0.5, sm: 1 },
             }}
           >
-            <img
+            <Box
+              component="img"
               src={DownArrowIcon}
               alt="Down Arrow"
-              style={{ width: 18, height: 18, marginRight: 5 }}
+              sx={{ width: 18, height: 18, mr: "5px", display: { xs: "none", sm: "block" } }}
             />
             <Box
               sx={{
-                display: "flex",
+                display: { xs: "none", sm: "flex" },
+                minWidth: 0,
+                maxWidth: { sm: 160, md: 260 },
                 flexDirection: "column",
                 alignItems: "flex-end",
                 mr: { xs: 0, sm: 1 },
               }}
             >
               <Typography
+                noWrap
                 sx={{
+                  maxWidth: "100%",
                   fontWeight: theme.typography.h2.fontWeight,
                   fontSize: theme.typography.subtitle1.fontSize,
                 }}

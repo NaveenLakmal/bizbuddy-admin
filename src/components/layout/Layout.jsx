@@ -9,6 +9,15 @@ import { createAppTheme } from '../../theme';
 import { apiPost } from '../../api/apiManager';
 import { useOrderUserId } from '../../hooks/useSpecialData';
 
+function updateOrderCounts(items, counts) {
+  return items.map((item) => {
+    const field = item.countField;
+    if (field) return { ...item, count: counts[field] ?? 0 };
+    if (item.children) return { ...item, children: updateOrderCounts(item.children, counts) };
+    return item;
+  });
+}
+
 export const Layout = ({ children }) => {
   const [menuItems, setMenuItems] = useState(initialMenuItems);
   const [open, setOpen] = useState(true); // Sidebar open state
@@ -34,38 +43,7 @@ export const Layout = ({ children }) => {
 
           if (response.data.status === 200) {
             const counts = response.data.data.count;
-            setMenuItems((prevMenuItems) =>
-              prevMenuItems.map((item) => {
-                if (item.id === 'orders') {
-                  const updatedChildren = item.children.map((child) => {
-                    switch (child.id) {
-                      case 'all-orders':
-                        return { ...child, count: counts.totalOrderCount };
-                      case 'pending-orders':
-                        return { ...child, count: counts.pendingCount };
-                      case 'packaging-orders':
-                        return { ...child, count: counts.packagingCount };
-                      case 'out-of-delivery-orders':
-                        return { ...child, count: counts.outOfDeliveryCount };
-                      case 'failed-to-deliver-orders':
-                        return { ...child, count: counts.failedToDeliverCount };
-                      case 'returned-orders':
-                        return { ...child, count: counts.returnCount };
-                      case 'canceled-orders':
-                        return { ...child, count: counts.canceledCount };
-                      case 'delivered-orders':
-                        return { ...child, count: counts.deliveredCount };
-                      case 'completed-orders':
-                        return { ...child, count: counts.completedCount };
-                      default:
-                        return child;
-                    }
-                  });
-                  return { ...item, children: updatedChildren };
-                }
-                return item;
-              })
-            );
+            setMenuItems((previous) => updateOrderCounts(previous, counts));
           } else {
             console.error('Failed to fetch order counts:', response.data.message);
           }
@@ -79,7 +57,9 @@ export const Layout = ({ children }) => {
       setLoading(false);
       fetchOrderCounts();
     }
-    setOpen(!isMobile); // Adjust open state based on screen size
+    window.addEventListener('order-status-changed', fetchOrderCounts);
+    setOpen(!isMobile);
+    return () => window.removeEventListener('order-status-changed', fetchOrderCounts); // Adjust open state based on screen size
   }, [isMobile, userId]);
 
   // Function to toggle the sidebar
@@ -98,16 +78,22 @@ export const Layout = ({ children }) => {
 
   return (
     <ThemeProvider theme={customTheme}>
-      <Box sx={{ display: 'flex', minHeight: '100vh' }}>
+      <Box sx={{ display: 'flex', height: '100dvh', overflow: 'hidden', bgcolor: customTheme.palette.custom.sidebar.background }}>
         <CssBaseline />
         <Header onSidebarToggle={handleSidebarToggle} />
-        <Sidebar open={open} items={menuItems} userRole="admin" />
+        <Sidebar open={open} items={menuItems} onOpen={() => setOpen(true)} onClose={() => setOpen(false)} />
         <Box
           component="main"
           sx={{
             flexGrow: 1,
-            mt: 8,
-            width: { sm: `calc(100% - ${open ? '270px' : '64px'})` },
+            mt: { xs: 7, sm: 8 },
+            borderTopLeftRadius: { xs: 0, sm: 3 },
+            // minWidth: 0 stops wide children (tables, forms) from stretching <main> past the viewport,
+            // which made mobile browsers zoom the whole page out.
+            minWidth: 0,
+            maxWidth: '100%',
+            overflowX: 'auto',
+            width: { xs: '100%', sm: `calc(100% - ${open ? '270px' : '64px'})` },
             backgroundColor: customTheme.palette.background.default,
             transition: customTheme.transitions.create(['margin', 'width'], {
               easing: customTheme.transitions.easing.sharp,

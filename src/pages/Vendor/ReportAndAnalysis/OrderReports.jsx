@@ -1,3 +1,5 @@
+import { statusOptions } from '../../../config/orderStatuses';
+import OrderStatusChip from '../../../components/Orders/OrderStatusChip';
 import {
     alpha,
     Autocomplete,
@@ -49,15 +51,7 @@ import dayjs from 'dayjs';
 
 const STATUS_OPTIONS = [
     { id: "0", label: "All Statuses", type: "ALL" },
-    { id: "1", label: "Pending", type: "PENDING" },
-    { id: "2", label: "Confirmed", type: "CONFIRMED" },
-    { id: "3", label: "Packaging", type: "PACKAGING" },
-    { id: "4", label: "Out Of Delivery", type: "OUT_OF_DELIVERY" },
-    { id: "5", label: "Delivered", type: "DELIVERED" },
-    { id: "6", label: "Completed", type: "COMPLETED" },
-    { id: "7", label: "Cancelled", type: "CANCELED" },
-    { id: "8", label: "Failed To Deliver", type: "FAILED_TO_DELIVER" },
-    { id: "9", label: "Returned", type: "RETURNED" },
+    ...statusOptions.map(({ value, label }) => ({ id: value, type: value, label })),
 ];
 
 /**
@@ -76,103 +70,6 @@ const getNormalizedProducts = (order) => {
         }];
     }
     return [];
-};
-
-/**
- * Returns formatted status chip with cohesive design system colors.
- */
-const getStatusChip = (status) => {
-    const norm = (status || "").toUpperCase();
-    switch (norm) {
-        case 'DELIVERED':
-        case 'COMPLETED':
-            return (
-                <Chip
-                    label={norm.replace(/_/g, ' ')}
-                    size="small"
-                    sx={{
-                        bgcolor: '#ecfdf5',
-                        color: '#059669',
-                        fontWeight: 600,
-                        fontSize: '0.72rem',
-                        border: '1px solid #a7f3d0',
-                    }}
-                />
-            );
-        case 'CONFIRMED':
-        case 'PACKAGING':
-        case 'OUT_OF_DELIVERY':
-            return (
-                <Chip
-                    label={norm.replace(/_/g, ' ')}
-                    size="small"
-                    sx={{
-                        bgcolor: '#eff6ff',
-                        color: '#2563eb',
-                        fontWeight: 600,
-                        fontSize: '0.72rem',
-                        border: '1px solid #bfdbfe',
-                    }}
-                />
-            );
-        case 'PENDING':
-            return (
-                <Chip
-                    label="Pending"
-                    size="small"
-                    sx={{
-                        bgcolor: '#fff7ed',
-                        color: '#ea580c',
-                        fontWeight: 600,
-                        fontSize: '0.72rem',
-                        border: '1px solid #fed7aa',
-                    }}
-                />
-            );
-        case 'CANCELED':
-        case 'FAILED_TO_DELIVER':
-            return (
-                <Chip
-                    label={norm.replace(/_/g, ' ')}
-                    size="small"
-                    sx={{
-                        bgcolor: '#fef2f2',
-                        color: '#dc2626',
-                        fontWeight: 600,
-                        fontSize: '0.72rem',
-                        border: '1px solid #fecaca',
-                    }}
-                />
-            );
-        case 'RETURNED':
-            return (
-                <Chip
-                    label="Returned"
-                    size="small"
-                    sx={{
-                        bgcolor: '#faf5ff',
-                        color: '#7c3aed',
-                        fontWeight: 600,
-                        fontSize: '0.72rem',
-                        border: '1px solid #e9d5ff',
-                    }}
-                />
-            );
-        default:
-            return (
-                <Chip
-                    label={status ? status.replace(/_/g, ' ') : 'N/A'}
-                    size="small"
-                    sx={{
-                        bgcolor: '#f1f5f9',
-                        color: '#475569',
-                        fontWeight: 600,
-                        fontSize: '0.72rem',
-                        border: '1px solid #cbd5e1',
-                    }}
-                />
-            );
-    }
 };
 
 /**
@@ -273,7 +170,8 @@ const ProductCellDropdown = ({ products, onExpandRow, isRowExpanded }) => {
                         PaperProps={{
                             sx: {
                                 p: 2,
-                                width: 340,
+                                width: { xs: 'calc(100vw - 32px)', sm: 340 },
+                                maxWidth: 340,
                                 maxHeight: 380,
                                 borderRadius: 2.5,
                                 boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
@@ -468,7 +366,7 @@ const OrderRow = ({ row, idx, page, rowsPerPage }) => {
 
                 {/* Status */}
                 <TableCell align="center">
-                    {getStatusChip(row.status)}
+                    <OrderStatusChip status={row.status} />
                 </TableCell>
 
                 {/* Create Date */}
@@ -520,8 +418,8 @@ const OrderRow = ({ row, idx, page, rowsPerPage }) => {
             <TableRow sx={{ bgcolor: '#f8fafc' }}>
                 <TableCell style={{ paddingBottom: 0, paddingTop: 0 }} colSpan={11}>
                     <Collapse in={open} timeout="auto" unmountOnExit>
-                        <Box sx={{ py: 2, px: 3, my: 1.5, bgcolor: '#ffffff', borderRadius: 2.5, border: '1px solid #e2e8f0', boxShadow: '0 2px 4px rgba(0,0,0,0.03)' }}>
-                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5, pb: 1, borderBottom: '1px solid #f1f5f9' }}>
+                        <Box sx={{ py: 2, px: { xs: 1.5, sm: 3 }, my: 1.5, bgcolor: '#ffffff', borderRadius: 2.5, border: '1px solid #e2e8f0', boxShadow: '0 2px 4px rgba(0,0,0,0.03)' }}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, mb: 1.5, pb: 1, borderBottom: '1px solid #f1f5f9' }}>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                     <Inventory2OutlinedIcon sx={{ color: '#2563eb', fontSize: 20 }} />
                                     <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#1e293b' }}>
@@ -1266,13 +1164,14 @@ const OrderReports = () => {
                             setSearchTerm(e.target.value);
                             setPage(1);
                         }}
+                        sx={{ width: { xs: "100%", sm: 300 } }}
                         InputProps={{
                             startAdornment: (
                                 <InputAdornment position="start">
                                     <SearchOutlinedIcon sx={{ color: "#94a3b8", fontSize: 20 }} />
                                 </InputAdornment>
                             ),
-                            sx: { height: 38, borderRadius: 2, width: { xs: "100%", sm: 300 } },
+                            sx: { height: 38, borderRadius: 2 },
                         }}
                     />
                 </Box>
@@ -1359,7 +1258,7 @@ const OrderReports = () => {
                         {Math.min(page * rowsPerPage, filteredOrders.length)} of {filteredOrders.length} orders
                     </Typography>
 
-                    <Stack direction="row" spacing={2} alignItems="center">
+                    <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap" useFlexGap>
                         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                             <Typography variant="body2" color="text.secondary">
                                 Rows per page:
