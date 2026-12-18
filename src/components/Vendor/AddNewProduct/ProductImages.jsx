@@ -218,18 +218,10 @@ const ProductImages = ({
   }, [selectedAttributes, quantity]);
 
   return (
-    <Box bgcolor={"#548562"} p={{ xs: 2, sm: 3 }} borderRadius={4}>
-      <Grid container spacing={{ xs: 2, md: 3 }}>
-        <Grid item xs={12} md={1}>
-          <Box
-            sx={{
-              display: "flex",
-              flexDirection: { xs: "row", md: "column" },
-              gap: { xs: 1.5, md: 3 },
-              overflowX: { xs: "auto", md: "visible" },
-              pb: { xs: 0.5, md: 0 },
-            }}
-          >
+    <Box bgcolor={"#548562"} p={3} borderRadius={4}>
+      <Grid container spacing={3}>
+        <Grid item md={1}>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
             {thumbnailImages.map((thumbnailImg, index) => (
               <Box
                 key={index}
@@ -237,7 +229,6 @@ const ProductImages = ({
                 sx={{
                   width: "77px",
                   height: "66px",
-                  flexShrink: 0,
                   borderRadius: "4px",
                   cursor: "pointer",
                   objectFit: "contain",
@@ -266,19 +257,19 @@ const ProductImages = ({
             ))}
           </Box>
         </Grid>
-        <Grid item xs={12} md={5} id="imageMagnifyer">
+        <Grid item xs={5} id="imageMagnifyer">
           <Box
             sx={{
-              height: { xs: 240, sm: 320, md: "412px" },
+              height: "412px",
               borderRadius: "8px",
               overflow: "visible",
               position: "relative",
-              marginLeft: { xs: 0, md: "16px" },
+              marginLeft: "16px",
             }}
           >
           </Box>
         </Grid>
-        <Grid item xs={12} md={6}>
+        <Grid item xs={6}>
           <Box sx={{ display: "flex", flexDirection: "column" }}>
             <Typography
               variant="h4"
@@ -378,14 +369,13 @@ const ProductImages = ({
               sx={{
                 display: "flex",
                 alignItems: "center",
-                flexWrap: "wrap",
                 gap: 2,
                 mb: 2,
               }}
             >
               <Typography
                 sx={{
-                  fontSize: { xs: "22px", md: "27px" },
+                  fontSize: "27px",
                   color: theme.palette.primary.main,
                   fontWeight: 500,
                 }}

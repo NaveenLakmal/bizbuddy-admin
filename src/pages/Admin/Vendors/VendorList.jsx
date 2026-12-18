@@ -4,13 +4,10 @@ import VendorListTable from '../../../components/Vendor/VendorListTable';
 import {useEffect, useState} from 'react';
 import {apiPost} from '../../../api/apiManager';
 import {useSubId, useSubUserRole} from '../../../hooks/useSpecialData';
-import {useSelector} from 'react-redux';
-import {Navigate} from 'react-router-dom';
-import VendorManagement from './VendorManagement';
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
-function AssignedVendorList() {
+function VendorList() {
   const [vendors, setVendors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
@@ -140,9 +137,4 @@ function AssignedVendorList() {
   );
 }
 
-export default function VendorList() {
-  const user = useSelector(({ auth }) => auth.userData);
-  if (!user) return null;
-  if (user.role !== 'admin') return <Navigate to="/403" replace />;
-  return user.roleType === 'admin' ? <VendorManagement /> : <AssignedVendorList />;
-}
+export default VendorList;

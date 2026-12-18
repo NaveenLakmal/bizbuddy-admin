@@ -1,8 +1,6 @@
-import { orderPages } from '../config/orderStatuses';
 import { lazy, Suspense } from 'react';
-import { Navigate, Outlet, useRoutes, useSearchParams } from 'react-router-dom';
+import { Navigate, Outlet, useRoutes } from 'react-router-dom';
 import { Layout } from '../components/layout/Layout';
-import { getLegacyReportPath, reportPagePaths } from '../config/reportNavigation';
 import { ProtectedRoute } from '../routes/components/ProtectedRoute';
 import MySubscription from '../components/Settings/MySubscription';
 import MyBundle from '../components/Settings/MyBundle';
@@ -36,6 +34,14 @@ const EditLogin = lazy(() => import('../pages/Admin/Template/EditLogin'));
 const PromotionPopupPage = lazy(() => import('../pages/Admin/Template/PromotionPopupPage'));
 
 const AllOrders = lazy(() => import('../pages/Admin/Orders/AllOrders'));
+const PendingOrders = lazy(() => import('../pages/Admin/Orders/PendingOrders'));
+const CompletedOrders = lazy(() => import('../pages/Admin/Orders/CompletedOrders'));
+const DeliveredOrders = lazy(() => import('../pages/Admin/Orders/DeliveredOrders'));
+const CanceledOrders = lazy(() => import('../pages/Admin/Orders/CanceledOrders'));
+const PackagingOrders = lazy(() => import('../pages/Admin/Orders/PackagingOrders'));
+const OutOfDeliveryOrders = lazy(() => import('../pages/Admin/Orders/OutOfDeliveryOrders'));
+const ReturnedOrders = lazy(() => import('../pages/Admin/Orders/ReturnedOrders'));
+const FailedToDeliverOrders = lazy(() => import('../pages/Admin/Orders/FailedToDeliverOrders'));
 const OrderDetails = lazy(() => import('../pages/Admin/Orders/OrderDetails'));
 
 // Refund Requests
@@ -69,18 +75,12 @@ const AdminBulkImport = lazy(() => import('../pages/Admin/InHouseProducts/BulkIm
 const AdminRequestRestockList = lazy(() => import('../pages/Admin/InHouseProducts/RequestRestockList'));
 const ProductDetails = lazy(() => import('../pages/Admin/InHouseProducts/ProductDetails'));
 
-// Central Master Catalog (Dropshipping Platform - A-Z Shop)
-const CentralCatalogList = lazy(() => import('../pages/Admin/CentralCatalog/CentralCatalogList'));
-const CatalogProductDetails = lazy(() => import('../pages/Admin/CentralCatalog/CatalogProductDetails'));
-const ResellerCatalog = lazy(() => import('../pages/Admin/CentralCatalog/ResellerCatalog'));
-
-// Sub-Vendor Dropshipping Store Management
-const CatalogExplorer = lazy(() => import('../pages/Vendor/Catalog/CatalogExplorer'));
-const MyStoreProducts = lazy(() => import('../pages/Vendor/Catalog/MyStoreProducts'));
-
-// Dropshipping Orders & Fulfillment Hub
-const CentralDropshipOrders = lazy(() => import('../pages/Admin/DropshipOrders/CentralDropshipOrders'));
-const VendorDropshipOrders = lazy(() => import('../pages/Vendor/DropshipOrders/VendorDropshipOrders'));
+// vendor Products
+const VendorApprovedProducts = lazy(() => import('../pages/Admin/VendorProducts/ApprovedProducts'));
+const VendorDeniedProducts = lazy(() => import('../pages/Admin/VendorProducts/DeniedProducts'));
+const VendorNewProductRequests = lazy(() => import('../pages/Admin/VendorProducts/NewProductRequest'));
+const VendorProductUpdateRequests = lazy(() => import('../pages/Admin/VendorProducts/ProductUpdateRequest'));
+const VendorProductsView = lazy(() => import('../pages/Admin/VendorProducts/VendorProductsView'));
 
 // Customers
 const CustomerDetailView = lazy(() => import('../pages/Admin/Customers/CustomerDetailView'));
@@ -124,6 +124,7 @@ const Announcement = lazy(() => import('../pages/Admin/Announcement/Announcement
 
 // Packages
 const Subscription = lazy(() => import('../pages/Admin/Subscription/Subscription'));
+const SubscriptionFeatures = lazy(() => import('../pages/Admin/Subscription/SubscriptionFeatures'));
 const VendorSubscription = lazy(() => import('../pages/Admin/Subscription/VendorSubscription'));
 const VendorSubscriptionView = lazy(() => import('../pages/Admin/Subscription/VendorSubscriptionView'));
 
@@ -184,13 +185,22 @@ const VendorRegidtration = lazy(() => import('../pages/Admin/PagesAndMedia/Vendo
 const VendorLogin = lazy(() => import('../pages/Login/VendorLogin'));
 
 // Products
+const ProductList = lazy(() => import('../pages/Vendor/Product/ProductList'));
+const DeniedProducts = lazy(() => import('../pages/Vendor/Product/DeniedProduct'));
+const AddNewProduct = lazy(() => import('../pages/Vendor/AddNewProduct/AddNewProduct'));
+const VendorProductGallery = lazy(() => import('../pages/Vendor/Product/VendorProductGallery'));
+const VendorBulkImport = lazy(() => import('../pages/Vendor/Product/VendorBulkImport'));
+const RequestRestockList = lazy(() => import('../pages/Vendor/Product/RequestRestockList'));
 const VendorAddNewProduct = lazy(() => import('../pages/Vendor/AddNewProduct/VendorAddNewProduct'));
 
 // Product Reviews
 const ProductReviews = lazy(() => import('../pages/Vendor/ProductReviews/ProductReviews'));
 
+// Quotation
+const QuotationList = lazy(() => import('../pages/Vendor/Quotation/Quotation'));
+const QuotationOverview = lazy(() => import('../pages/Vendor/Quotation/QuotationOverview'));
+
 // Report And Analysis
-const Reports = lazy(() => import('../pages/Reports/Reports'));
 const VendorTransactionReports = lazy(() => import('../pages/Vendor/ReportAndAnalysis/VendorTransactionReports'));
 const ProductReport = lazy(() => import('../pages/Vendor/ReportAndAnalysis/ProductReport.jsx'));
 const OrderReport = lazy(() => import('../pages/Vendor/ReportAndAnalysis/OrderReports'));
@@ -227,13 +237,6 @@ function SuspenseWrapper({ children }) {
   );
 }
 
-
-// eslint-disable-next-line react/prop-types
-function LegacyReportPage({ children }) {
-  const [params] = useSearchParams();
-  const reportUrl = getLegacyReportPath(params);
-  return reportUrl ? <Navigate to={reportUrl} replace /> : children;
-}
 
 export default function Sections() {
   const routes = useRoutes([
@@ -319,24 +322,78 @@ export default function Sections() {
           path: 'promotions',
           element: <ProtectedRoute><PromotionPopupPage /></ProtectedRoute>,
         },
-        ...orderPages.flatMap(({ slug, status }) => [
-          {
-            path: `orders/${slug}`,
-            element: <ProtectedRoute><AllOrders key={slug} status={status} /></ProtectedRoute>,
-          },
-          {
-            path: `orders/${slug}/details/:orderId`,
-            element: <ProtectedRoute><OrderDetails /></ProtectedRoute>,
-          },
-        ]),
-        ...Object.entries({
-          packaging: 'processing',
-          'out-of-delivery': 'dispatched',
-          completed: 'all',
-        }).flatMap(([oldSlug, slug]) => [
-          { path: `orders/${oldSlug}`, element: <Navigate replace to={`/orders/${slug}`} /> },
-          { path: `orders/${oldSlug}/details/:orderId`, element: <ProtectedRoute><OrderDetails /></ProtectedRoute> },
-        ]),
+        {
+          path: 'orders/all',
+          element: <ProtectedRoute><AllOrders /></ProtectedRoute>,
+        },
+        {
+          path: 'orders/pending',
+          element: <ProtectedRoute><PendingOrders /></ProtectedRoute>,
+        },
+        {
+          path: 'orders/completed',
+          element: <ProtectedRoute><CompletedOrders /></ProtectedRoute>,
+        },
+        {
+          path: 'orders/delivered',
+          element: <ProtectedRoute><DeliveredOrders /></ProtectedRoute>,
+        },
+        {
+          path: 'orders/canceled',
+          element: <ProtectedRoute><CanceledOrders /></ProtectedRoute>,
+        },
+        {
+          path: 'orders/packaging',
+          element: <ProtectedRoute><PackagingOrders /></ProtectedRoute>,
+        },
+        {
+          path: 'orders/out-of-delivery',
+          element: <ProtectedRoute><OutOfDeliveryOrders /></ProtectedRoute>,
+        },
+        {
+          path: 'orders/returned',
+          element: <ProtectedRoute><ReturnedOrders /></ProtectedRoute>,
+        },
+        {
+          path: 'orders/failed-to-deliver',
+          element: <ProtectedRoute><FailedToDeliverOrders /></ProtectedRoute>,
+        },
+        {
+          path: 'orders/all/details/:orderId',
+          element: <ProtectedRoute><OrderDetails /></ProtectedRoute>,
+        },
+        {
+          path: 'orders/pending/details/:orderId',
+          element: <ProtectedRoute><OrderDetails /></ProtectedRoute>,
+        },
+        {
+          path: 'orders/completed/details/:orderId',
+          element: <ProtectedRoute><OrderDetails /></ProtectedRoute>,
+        },
+        {
+          path: 'orders/delivered/details/:orderId',
+          element: <ProtectedRoute><OrderDetails /></ProtectedRoute>,
+        },
+        {
+          path: 'orders/canceled/details/:orderId',
+          element: <ProtectedRoute><OrderDetails /></ProtectedRoute>,
+        },
+        {
+          path: 'orders/packaging/details/:orderId',
+          element: <ProtectedRoute><OrderDetails /></ProtectedRoute>,
+        },
+        {
+          path: 'orders/out-of-delivery/details/:orderId',
+          element: <ProtectedRoute><OrderDetails /></ProtectedRoute>,
+        },
+        {
+          path: 'orders/returned/details/:orderId',
+          element: <ProtectedRoute><OrderDetails /></ProtectedRoute>,
+        },
+        {
+          path: 'orders/failed-to-deliver/details/:orderId',
+          element: <ProtectedRoute><OrderDetails /></ProtectedRoute>,
+        },
         {
           path: 'refunds/pending',
           element: <ProtectedRoute><PendingRefunds /></ProtectedRoute>,
@@ -418,54 +475,6 @@ export default function Sections() {
         {
           path: 'in-house-products/products-list/:id/details',
           element: <ProtectedRoute><ProductDetails /></ProtectedRoute>,
-        },
-        // Central Master Catalog Routes (A-Z Shop Dropship - Admin Only)
-        {
-          path: 'central-catalog/products',
-          element: <ProtectedRoute roles={['Admin']}><CentralCatalogList /></ProtectedRoute>,
-        },
-        {
-          path: 'central-catalog/reseller-catalog',
-          element: <ProtectedRoute roles={['Admin']}><ResellerCatalog /></ProtectedRoute>,
-        },
-        {
-          path: 'central-catalog/products/create',
-          element: <ProtectedRoute roles={['Admin']}><VendorAddNewProduct masterCatalog /></ProtectedRoute>,
-        },
-        {
-          path: 'central-catalog/products/edit/:id',
-          element: <ProtectedRoute roles={['Admin']}><VendorAddNewProduct masterCatalog /></ProtectedRoute>,
-        },
-        {
-          path: 'central-catalog/products/:id/details',
-          element: <ProtectedRoute roles={['Admin']}><CatalogProductDetails /></ProtectedRoute>,
-        },
-        {
-          path: 'admin/dropship-activity',
-          element: <ProtectedRoute roles={['Admin']}><Navigate to="/vendors/vendors-list" replace /></ProtectedRoute>,
-        },
-        // Central Warehouse Dropship Fulfillment Hub (Admin Only)
-        {
-          path: 'admin/dropship-orders',
-          element: <ProtectedRoute roles={['Admin']}><CentralDropshipOrders /></ProtectedRoute>,
-        },
-        // Sub-Vendor Dropship Catalog & Store Management (Vendor Only)
-        {
-          path: 'catalog/publish/:catalogId',
-          element: <ProtectedRoute roles={['Vendor']}><VendorAddNewProduct /></ProtectedRoute>,
-        },
-        {
-          path: 'catalog/browse',
-          element: <ProtectedRoute roles={['Vendor']}><CatalogExplorer /></ProtectedRoute>,
-        },
-        {
-          path: 'catalog/my-products',
-          element: <ProtectedRoute roles={['Vendor']}><MyStoreProducts /></ProtectedRoute>,
-        },
-        // Sub-Vendor Dropship Customer Orders (Vendor Only)
-        {
-          path: 'vendor/dropship-orders',
-          element: <ProtectedRoute roles={['Vendor']}><VendorDropshipOrders /></ProtectedRoute>,
         },
         {
           path: 'vendors/add-new-vendors',
@@ -569,15 +578,83 @@ export default function Sections() {
         },
         {
           path: 'products/product-list',
-          element: <Navigate to="/catalog/my-products" replace />,
+          element: <ProtectedRoute><ProductList /></ProtectedRoute>,
+        },
+        {
+          path: 'products/products-list/:id/details',
+          element: <ProtectedRoute><ProductDetails /></ProtectedRoute>,
+        },
+        {
+          path: 'products/approved-product-list',
+          element: <ProtectedRoute><VendorApprovedProducts /></ProtectedRoute>,
+        },
+        {
+          path: 'products/new-product-requests',
+          element: <ProtectedRoute><VendorNewProductRequests /></ProtectedRoute>,
+        },
+        {
+          path: 'products/denied-products',
+          element: <ProtectedRoute><VendorDeniedProducts /></ProtectedRoute>,
+        },
+        {
+          path: 'products/denied-product',
+          element: <ProtectedRoute><DeniedProducts /></ProtectedRoute>,
+        },
+        {
+          path: 'products/vendor-product-details/:productId',
+          element: <ProtectedRoute><VendorProductsView /></ProtectedRoute>,
         },
         {
           path: 'products/add-new-product',
-          element: <Navigate to="/catalog/browse" replace />,
+          element: <ProtectedRoute><AddNewProduct /></ProtectedRoute>,
+        },
+        {
+          path: 'products/product-gallery',
+          element: <ProtectedRoute><VendorProductGallery /></ProtectedRoute>,
+        },
+        {
+          path: 'products/bulk-import',
+          element: <ProtectedRoute><VendorBulkImport /></ProtectedRoute>,
+        },
+        {
+          path: 'products/request-restock-list',
+          element: <ProtectedRoute><RequestRestockList /></ProtectedRoute>,
         },
         {
           path: 'product-reviews',
           element: <ProtectedRoute><ProductReviews /></ProtectedRoute>,
+        },
+        {
+          path: 'in-house-products/bulk-import',
+          element: <ProtectedRoute><AdminBulkImport /></ProtectedRoute>,
+        },
+        {
+          path: 'in-house-products/request-restock-list',
+          element: <ProtectedRoute><AdminRequestRestockList /></ProtectedRoute>,
+        },
+        {
+          path: 'vendor-products/new-product-requests',
+          element: <ProtectedRoute><VendorNewProductRequests /></ProtectedRoute>,
+        },
+        {
+          path: 'vendor-products/product-update-requests',
+          element: <ProtectedRoute><VendorProductUpdateRequests /></ProtectedRoute>,
+        },
+        {
+          path: 'vendor-products/approved-products',
+          element: <ProtectedRoute><VendorApprovedProducts /></ProtectedRoute>,
+        },
+        {
+          path: 'vendor-products/denied-products',
+          element: <ProtectedRoute><VendorDeniedProducts /></ProtectedRoute>,
+        },
+        {
+          path: 'QuotationList',
+          element: <ProtectedRoute><QuotationList /></ProtectedRoute>,
+        },
+        {
+          path: 'QuotationList/QuotationOverview/:id',
+          element: <ProtectedRoute><QuotationOverview /></ProtectedRoute>,
         },
         {
           path: 'offers-deals/coupons',
@@ -614,6 +691,10 @@ export default function Sections() {
         {
           path: 'subscription',
           element: <ProtectedRoute><Subscription /></ProtectedRoute>,
+        },
+        {
+          path: 'subscription-features',
+          element: <ProtectedRoute roles={['Admin']}><SubscriptionFeatures /></ProtectedRoute>,
         },
         {
           path: 'vendor-subscription',
@@ -671,17 +752,13 @@ export default function Sections() {
           path: 'sales-transaction/transactions-reports',
           element: <ProtectedRoute><TransactionReport /></ProtectedRoute>,
         },
-        ...reportPagePaths.map((path) => ({
-          path,
-          element: <Reports reportUrl={path} />,
-        })),
         {
           path: 'transactions-reports',
-          element: <ProtectedRoute><LegacyReportPage><VendorTransactionReports /></LegacyReportPage></ProtectedRoute>,
+          element: <ProtectedRoute><VendorTransactionReports /></ProtectedRoute>,
         },
         {
           path: 'stock-reports',
-          element: <ProtectedRoute><LegacyReportPage><VendorTransactionReports /></LegacyReportPage></ProtectedRoute>,
+          element: <ProtectedRoute><VendorTransactionReports /></ProtectedRoute>,
         },
         {
           path: 'product-reports',
@@ -689,11 +766,11 @@ export default function Sections() {
         },
         {
           path: 'order-reports',
-          element: <ProtectedRoute><LegacyReportPage><OrderReport /></LegacyReportPage></ProtectedRoute>,
+          element: <ProtectedRoute><OrderReport /></ProtectedRoute>,
         },
         {
           path: 'sales-reports',
-          element: <ProtectedRoute><LegacyReportPage><SalesReport /></LegacyReportPage></ProtectedRoute>,
+          element: <ProtectedRoute><SalesReport /></ProtectedRoute>,
         },
         {
           path: 'employees/employes',

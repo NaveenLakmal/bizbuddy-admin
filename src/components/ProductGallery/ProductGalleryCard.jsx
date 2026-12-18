@@ -30,7 +30,7 @@ function ProductGalleryCard({ product }) {
 
         {/* Product Information */}
         <Grid item xs={12} sm={8}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1, marginBottom: 2 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
             {/* Product Title */}
             <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
               {product.title}
@@ -55,6 +55,10 @@ function ProductGalleryCard({ product }) {
               <tr>
                 <td style={{ fontWeight: 'bold', paddingRight: '8px' }}>Category:</td>
                 <td>{product.category}</td>
+              </tr>
+              <tr>
+                <td style={{ fontWeight: 'bold', paddingRight: '8px' }}>Product Type:</td>
+                <td>{product.productType}</td>
               </tr>
               <tr>
                 <td style={{ fontWeight: 'bold', paddingRight: '8px' }}>Product Unit:</td>
@@ -86,6 +90,7 @@ ProductGalleryCard.propTypes = {
     title: PropTypes.string.isRequired,
     brand: PropTypes.string.isRequired,
     category: PropTypes.string.isRequired,
+    productType: PropTypes.string.isRequired,
     productUnit: PropTypes.string.isRequired,
     currentStock: PropTypes.number.isRequired,
     sku: PropTypes.string.isRequired,

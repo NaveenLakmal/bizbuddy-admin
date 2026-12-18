@@ -44,8 +44,7 @@ const DeliveryEmergencyEditModal = ({
   return (
     <Dialog open={openModal} onClose={handleCloseModal} fullWidth maxWidth="md"    
     sx={{
-        width: { xs: '100%', sm: '617px' },
-        maxWidth: '100%',
+        width: '617px',
         margin: 'auto', // horizontally center the dialog
         justifyContent: 'center', // center horizontally
         alignItems: 'center', // center vertically

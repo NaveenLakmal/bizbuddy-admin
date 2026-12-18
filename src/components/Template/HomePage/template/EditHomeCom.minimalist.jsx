@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import {
   Box,
   Button,
@@ -209,14 +209,14 @@ const EditHomeComMinimalist = ({
           banners: bannersList.length
             ? bannersList.map((b, i) => ({ id: b.id || i + 1, image: b.image }))
             : [
-              {
-                id: 1,
-                image: activeSingleBanner,
-                title: tempHeroTitle,
-                subtitle: tempHeroSubtitle,
-                active: true,
-              },
-            ],
+                {
+                  id: 1,
+                  image: activeSingleBanner,
+                  title: tempHeroTitle,
+                  subtitle: tempHeroSubtitle,
+                  active: true,
+                },
+              ],
           title: tempHeroTitle,
           subtitle: tempHeroSubtitle,
         };
@@ -234,14 +234,14 @@ const EditHomeComMinimalist = ({
       banners: bannersList.length
         ? bannersList.map((b, i) => ({ id: b.id || i + 1, image: b.image }))
         : [
-          {
-            id: 1,
-            image: activeSingleBanner,
-            title: tempHeroTitle,
-            subtitle: tempHeroSubtitle,
-            active: true,
-          },
-        ],
+            {
+              id: 1,
+              image: activeSingleBanner,
+              title: tempHeroTitle,
+              subtitle: tempHeroSubtitle,
+              active: true,
+            },
+          ],
       title: tempHeroTitle,
       subtitle: tempHeroSubtitle,
     }),
@@ -419,10 +419,11 @@ const EditHomeComMinimalist = ({
             width: "100%",
             height: "100%",
             zIndex: 0,
-            backgroundImage: `url("${!isEditMode && previewView !== "all"
+            backgroundImage: `url("${
+              !isEditMode && previewView !== "all"
                 ? currentCarouselBanner
                 : activePreviewBanner
-              }")`,
+            }")`,
             backgroundSize: "cover",
             backgroundPosition: "center 30%",
             backgroundRepeat: "no-repeat",
@@ -464,7 +465,7 @@ const EditHomeComMinimalist = ({
         {/* Edit mode banner toolbar on hero for vendor */}
         {isEditMode && (
           <Container maxWidth="xl" sx={{ position: "relative", zIndex: 130, px: { xs: 2, sm: 3 }, pt: 1.5 }}>
-            <Stack direction="row" spacing={1.5} justifyContent={{ xs: "flex-start", sm: "flex-end" }} alignItems="center" flexWrap="wrap" useFlexGap>
+            <Stack direction="row" spacing={1.5} justifyContent="flex-end" alignItems="center" flexWrap="wrap">
               <ToggleButtonGroup
                 value={previewDevice}
                 exclusive
@@ -473,8 +474,6 @@ const EditHomeComMinimalist = ({
                 }}
                 size="small"
                 sx={{
-                  maxWidth: "100%",
-                  flexWrap: "wrap",
                   bgcolor: "rgba(255, 255, 255, 0.92)",
                   borderRadius: "24px",
                   p: 0.3,
@@ -617,8 +616,8 @@ const EditHomeComMinimalist = ({
                   onClick={() => setIsHeroEditOpen(true)}
                   sx={{
                     position: "absolute",
-                    top: { xs: -32, md: -10 },
-                    right: { xs: 0, md: -40 },
+                    top: -10,
+                    right: -40,
                     bgcolor: "rgba(255, 255, 255, 0.85)",
                     color: "#1F1B18",
                     "&:hover": { bgcolor: "#FFFFFF" },

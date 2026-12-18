@@ -36,8 +36,7 @@ function ChattingCustomers({
 
   return (
     <Box sx={{
-      height: { xs: '46vh', md: '79vh' },
-      minHeight: { xs: 300, md: 0 },
+      height: '79vh',
       display: 'flex',
       flexDirection: 'column',
       overflow: 'hidden',
@@ -134,13 +133,7 @@ function ChattingCustomers({
                       : customer.orderProduct.product.name
                     : customer.user.email
                 }
-                sx={{
-                  marginLeft: 2,
-                  minWidth: 0,
-                  '& .MuiListItemText-primary, & .MuiListItemText-secondary': {
-                    overflowWrap: 'anywhere',
-                  },
-                }}
+                sx={{ marginLeft: 2 }}
               />
             </ListItem>
           ))}

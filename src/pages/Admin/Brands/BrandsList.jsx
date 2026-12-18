@@ -15,7 +15,6 @@ function BrandList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
   const [totalPages, setTotalPages] = useState(1);
   const theme = useTheme();
 
@@ -24,7 +23,7 @@ function BrandList() {
     setError(null);
 
     const requestBody = {
-      limit,
+      limit: 10,
       page: pageNumber,
       name: searchTerm || "",
     };
@@ -108,7 +107,7 @@ function BrandList() {
 
   useEffect(() => {
     fetchBrands(page);
-  }, [page, searchTerm, limit]);
+  }, [page, searchTerm]);
 
   return (
     <Container sx={{ minWidth: '100%', minHeight: '100%', paddingY: 2, paddingX: { xs: 2 } }}>
@@ -116,7 +115,7 @@ function BrandList() {
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, marginBottom: 2 }}>
         <ListAltOutlined sx={{ fontSize: 30 }} />
         <Typography variant="h5" color="textPrimary">
-          Brand
+          Brand List
         </Typography>
       </Box>
 
@@ -125,16 +124,11 @@ function BrandList() {
 
 
         <BrandListTable
-            setSearchTerm={(value) => {
-              setPage(1);
-              setSearchTerm(value);
-            }}
+            setSearchTerm={setSearchTerm}
             searchTerm={searchTerm}
             deleteBrand={deleteBrand}
             brands={brands}
             page={page}
-            limit={limit}
-            setLimit={setLimit}
             fetchBrands={fetchBrands}
             setPage={setPage}
             totalPages={totalPages}

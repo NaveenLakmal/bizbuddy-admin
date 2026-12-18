@@ -118,7 +118,7 @@ const ProductCardClassic = ({ product }) => {
 
         <CardMedia
           component="img"
-          image={product?.image || "/no-image.png"}
+          image={product?.image || "https://placehold.co/300x300?text=Product"}
           alt={product?.name || "Product"}
           sx={{
             position: "absolute",

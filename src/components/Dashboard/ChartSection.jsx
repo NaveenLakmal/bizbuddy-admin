@@ -45,9 +45,8 @@ export const ChartSection = ({ title, children, timeRange, setTimeRange }) => {
           exclusive
           onChange={(_, value) => value && setTimeRange(value)}
           sx={{
-            flexWrap: "wrap",
             "& .MuiToggleButton-root": {
-              px: { xs: 1.25, sm: 2 },
+              px: 2,
               py: 0.5,
               typography: "body2",
               "&.Mui-selected": {

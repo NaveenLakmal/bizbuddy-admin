@@ -243,7 +243,7 @@ function SetSubSubCategory({ onSubSubCategoryAdded }) {
 
   if (isLoadingUserId) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
         <CircularProgress />
       </Box>
     );
@@ -312,15 +312,13 @@ function SetSubSubCategory({ onSubSubCategoryAdded }) {
           <Grid item xs={12}>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
               <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', paddingY: 0.5, position: 'relative' }}>
-                <Box
-                  component="img"
+                <img
                   src={bannerPreview || "https://placehold.co/2560x865/ebe1f5/a0a0a0?text=Sub-Sub-Category+Banner+Image"}
                   alt="Sub-Sub-Category Banner"
-                  sx={{
+                  style={{
                     width: '100%',
-                    height: { xs: 140, sm: 220, md: 300 },
-                    objectFit: 'cover',
-                    borderRadius: 1,
+                    height: 300,
+                    borderRadius: 8,
                   }}
                 />
               </Box>
@@ -338,7 +336,7 @@ function SetSubSubCategory({ onSubSubCategoryAdded }) {
         </Grid>
 
         {/* Buttons */}
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
           <Button
             variant="outlined"
             sx={{

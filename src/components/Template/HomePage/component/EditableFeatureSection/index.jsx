@@ -212,8 +212,6 @@ const EditableFeatureSection = forwardRef(
                 onChange={handlePositionChange}
                 size="small"
                 sx={{
-                  width: { xs: "100%", md: "auto" },
-                  flexDirection: { xs: "column", sm: "row" },
                   bgcolor: isDark ? "#1E1E1E" : "#F1F5F9",
                   p: 0.5,
                   borderRadius: 2,

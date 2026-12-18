@@ -22,6 +22,7 @@ const ProductCard = ({ productDetails, isLoading = false }) => {
     thumbnail,
     brand,
     category,
+    product_type,
     unit,
     current_stock,
     sku,
@@ -242,6 +243,9 @@ const ProductCard = ({ productDetails, isLoading = false }) => {
                         <strong>Category:</strong> {category?.name || "N/A"}
                       </Typography>
                       <Typography variant="body2">
+                        <strong>Product Type:</strong> {product_type?.name || "N/A"}
+                      </Typography>
+                      <Typography variant="body2">
                         <strong>Product Unit:</strong> {unit || "N/A"}
                       </Typography>
                       <Typography variant="body2">
@@ -273,7 +277,7 @@ const ProductCard = ({ productDetails, isLoading = false }) => {
                   ) : (
                     <>
                       <Typography variant="body2">
-                        <strong>Reseller&apos;s Selling Price:</strong> {formatProductMoney(unit_price, productCurrency)}
+                        <strong>Unit Price:</strong> {formatProductMoney(unit_price, productCurrency)}
                       </Typography>
                       <Typography variant="body2">
                         <strong>Tax:</strong> {productDetails?.tax_type === "FLAT" ? formatProductMoney(tax, productCurrency) : `${tax}%`}
@@ -305,6 +309,7 @@ ProductCard.propTypes = {
       name: PropTypes.string,
     }),
     category: PropTypes.string,
+    product_type: PropTypes.string,
     unit: PropTypes.string,
     current_stock: PropTypes.number,
     sku: PropTypes.string,

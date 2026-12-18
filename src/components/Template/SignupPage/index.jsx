@@ -124,12 +124,19 @@ const EditSignupCom = forwardRef(({
   const [tempLogoImage, setTempLogoImage] = useState();
   const [tempLogoImageSize, setTempLogoImageSize] = useState(32);
 
-  const [, setIsChanged] = useState(false);
+  const [isChanged, setIsChanged] = useState(false);
 
   useImperativeHandle(ref, () => ({
     handleSaveChanges: () => handleSaveChanges(),
     handleCancelChanges: () => handleCancelChanges(),
     getContent: async () => {
+      if (!isChanged) {
+        return {
+          isSuccess: true,
+          message: "No changes to save. in SignUp page",
+          name: "SignUp page",
+        };
+      }
       let heroImageUrl = heroImage?.name || null;
       let logoImageUrl = centralLogoName || logoImage?.name || null;
       try {
@@ -246,6 +253,7 @@ const EditSignupCom = forwardRef(({
           name: "signup_page",
           path: "signup",
           vendor_id: vendorId,
+          template_id: 1,
           preview_image: null,
           components: signupPageContent,
         });
@@ -694,7 +702,7 @@ const EditSignupCom = forwardRef(({
                 gap: { xs: 0.4, sm: 0.5 },
               }}
             >
-              <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Box sx={{ flex: 1 }}>
                 <Box sx={{ mb: isEditMode ? 1 : 0, mt: isEditMode ? 1 : 0 }}>
                   <EditableText
                     field="firstNameLabel"
@@ -738,7 +746,7 @@ const EditSignupCom = forwardRef(({
                   />
                 )}
               </Box>
-              <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Box sx={{ flex: 1 }}>
                 <Box sx={{ mb: isEditMode ? 1 : 0, mt: isEditMode ? 1 : 0 }}>
                   <EditableText
                     field="lastNameLabel"
@@ -800,7 +808,7 @@ const EditSignupCom = forwardRef(({
                 gap: { xs: 0.4, sm: 0.5 },
               }}
             >
-              <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Box sx={{ flex: 1 }}>
                 <EditableText
                   field="emailLabel"
                   value={tempTextContent?.emailLabel}
@@ -846,7 +854,7 @@ const EditSignupCom = forwardRef(({
                   />
                 )}
               </Box>
-              <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Box sx={{ flex: 1 }}>
                 <EditableText
                   field="phoneLabel"
                   value={tempTextContent?.phoneLabel}
@@ -907,7 +915,7 @@ const EditSignupCom = forwardRef(({
                 gap: { xs: 0.4, sm: 0.5 },
               }}
             >
-              <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Box sx={{ flex: 1 }}>
                 <EditableText
                   field="passwordLabel"
                   value={tempTextContent?.passwordLabel}
@@ -953,7 +961,7 @@ const EditSignupCom = forwardRef(({
                   />
                 )}
               </Box>
-              <Box sx={{ flex: 1, minWidth: 0 }}>
+              <Box sx={{ flex: 1 }}>
                 <EditableText
                   field="confirmPasswordLabel"
                   value={tempTextContent?.confirmPasswordLabel}

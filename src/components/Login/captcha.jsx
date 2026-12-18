@@ -383,8 +383,6 @@ const CaptchaComponent = ({ formRef, setValue, register, error }) => {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: 0.5,
           mb: 1,
         }}
       >
@@ -462,8 +460,8 @@ const CaptchaComponent = ({ formRef, setValue, register, error }) => {
             right: 10,
             backgroundColor: "rgba(0, 0, 0, 0.45)",
             color: "#FFFFFF",
-            width: { xs: 36, sm: 32 },
-            height: { xs: 36, sm: 32 },
+            width: 32,
+            height: 32,
             zIndex: 20,
             "&:hover": {
               backgroundColor: "rgba(0, 0, 0, 0.7)",

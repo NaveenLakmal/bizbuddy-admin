@@ -42,12 +42,12 @@ function ShopDetails({name, contact, email, address, image}) {
       </Typography>
 
       {/* Email */}
-      <Typography variant="body2" sx={{ marginBottom: 1, overflowWrap: 'anywhere' }}>
+      <Typography variant="body2" sx={{ marginBottom: 1 }}>
         <strong>Email:</strong> {email}
       </Typography>
 
       {/* Address */}
-      <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+      <Typography variant="body2">
         <strong>Address:</strong> {address}
       </Typography>
     </Box>

@@ -23,7 +23,7 @@ import {
       return (
         <Box
           sx={{
-            minHeight: { xs: 240, md: '90vh' },
+            height: '90vh',
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
@@ -43,14 +43,13 @@ import {
     return (
       <Box
         sx={{
-          minHeight: { xs: 'auto', md: '90vh' },
+          height: '90vh',
           bgcolor: (theme) => `${theme.palette.primary.light}40`,
           border: `2px solid ${theme.palette.primary.main}`,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          pt: { xs: 4, md: 8 },
-          pb: { xs: 4, md: 2 },
+          pt: 8,
           px: 2,
           borderRadius: 2,
         }}
@@ -80,12 +79,11 @@ import {
                 height: 40,
                 borderRadius: 1,
                 mr: 2,
-                flexShrink: 0,
               }}
             >
               <FolderIcon sx={{ color: 'white', fontSize: 24, m: 1 }} />
             </Box>
-            <Box sx={{ minWidth: 0 }}>
+            <Box>
               <Typography variant="subtitle3" sx={{ fontWeight: 'medium' }}>
                 {subscription.title}
               </Typography>

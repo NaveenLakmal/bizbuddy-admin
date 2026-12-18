@@ -63,8 +63,6 @@ function CustomerCard({ customer }) {
         flexDirection: 'column',
         alignItems: 'center',
         textAlign: 'center',
-        width: '100%',
-        minWidth: 0,
       }}
     >
       {/* Image */}
@@ -87,19 +85,18 @@ function CustomerCard({ customer }) {
       <Typography
         variant="h6"
         color={theme.palette.text.primary}
-        sx={{ marginBottom: 1, overflowWrap: 'anywhere', maxWidth: '100%' }}
+        sx={{ marginBottom: 1 }}
       >
         {customer.name}
       </Typography>
 
       {/* Contact */}
-      <Box sx={{ marginBottom: 0.5, maxWidth: '100%' }}>
+      <Box sx={{ marginBottom: 0.5 }}>
         <Typography
           variant="body2"
           sx={{
             fontSize: theme.typography.fontSize.h6,
             color: theme.palette.text.primary,
-            overflowWrap: 'anywhere',
           }}
         >
           Contact : {customer.phone}
@@ -115,13 +112,12 @@ function CustomerCard({ customer }) {
       </Box>
 
       {/* Email */}
-      <Box sx={{ marginBottom: 0.5, maxWidth: '100%' }}>
+      <Box sx={{ marginBottom: 0.5 }}>
         <Typography
           variant="body2"
           sx={{
             fontSize: theme.typography.fontSize.h6,
             color: theme.palette.text.primary,
-            overflowWrap: 'anywhere',
           }}
         >
           Email : {customer.email}

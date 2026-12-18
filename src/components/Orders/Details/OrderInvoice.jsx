@@ -11,7 +11,7 @@ function OrderInvoice({ invoiceData }) {
         backgroundColor: theme.palette.background.paper,
         boxShadow: 1,
         borderRadius: 2,
-        padding: { xs: 2, sm: 3 },
+        padding: 3,
         display: 'flex',
         flexDirection: 'column',
       }}
@@ -26,7 +26,6 @@ function OrderInvoice({ invoiceData }) {
             sx={{
               display: 'flex',
               justifyContent: 'space-between',
-              gap: 1.5,
               marginBottom: 1,
             }}
           >
@@ -58,7 +57,6 @@ function OrderInvoice({ invoiceData }) {
           sx={{
             display: 'flex',
             justifyContent: 'space-between',
-            gap: 1.5,
             marginTop: 1,
           }}
         >

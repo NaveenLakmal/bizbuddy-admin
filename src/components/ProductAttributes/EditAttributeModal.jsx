@@ -11,13 +11,10 @@ const style = {
   top: '50%',
   left: '50%',
   transform: 'translate(-50%, -50%)',
-  width: { xs: 'calc(100vw - 24px)', sm: '80%', md: '60%' },
-  maxWidth: 'calc(100vw - 24px)',
-  maxHeight: 'calc(100vh - 24px)',
-  overflowY: 'auto',
+  width: '60%',
   bgcolor: 'background.paper',
   boxShadow: 24,
-  p: { xs: 2.5, sm: 4 },
+  p: 4,
   borderRadius: 2,
 };
 

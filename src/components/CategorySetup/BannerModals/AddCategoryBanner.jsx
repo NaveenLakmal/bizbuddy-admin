@@ -239,20 +239,17 @@ function AddCategoryBannerModal({ open, onClose, onAdd, onUpdate, editingBanner,
           top: '50%',
           left: '50%',
           transform: 'translate(-50%, -50%)',
-          width: { xs: 'calc(100vw - 24px)', sm: '85%', md: '60%' },
-          maxWidth: 'calc(100vw - 24px)',
-          maxHeight: 'calc(100vh - 24px)',
-          overflowY: 'auto',
+          width: '60%',
           bgcolor: 'background.paper',
           boxShadow: 24,
-          p: { xs: 2, sm: 2 },
+          p: 2,
           borderRadius: 2,
         }}
       >
         <IconButton onClick={onClose} sx={{ position: 'absolute', top: 16, right: 16 }}>
           <CloseIcon />
         </IconButton>
-        <Typography variant="h6" sx={{ marginBottom: 1.5, pr: 4 }}>
+        <Typography variant="h6" sx={{ marginBottom: 1.5 }}>
           {editingBanner ? 'Edit Category Banner' : 'Add New Category Banner'}
         </Typography>
         <form onSubmit={handleSubmit(onSave)}>

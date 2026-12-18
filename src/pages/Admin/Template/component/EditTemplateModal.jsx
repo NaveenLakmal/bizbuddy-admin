@@ -29,7 +29,6 @@ export default function EditTemplateModal({ open, onClose, template, onSuccess }
   const [templateCode, setTemplateCode] = useState("");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [demoTemplateUrl, setDemoTemplateUrl] = useState("");
   const [isActive, setIsActive] = useState(false);
   const [existingImage, setExistingImage] = useState("");
   const [newImageFile, setNewImageFile] = useState(null);
@@ -42,9 +41,6 @@ export default function EditTemplateModal({ open, onClose, template, onSuccess }
       setTemplateCode(template.template_code || template.template_id || "");
       setName(template.name || "");
       setDescription(template.description || "");
-      setDemoTemplateUrl(
-        template.demo_template_url || template.demo_url || ""
-      );
       setIsActive(Boolean(template.isActive));
       setExistingImage(template.image || "");
       setNewImageFile(null);
@@ -101,14 +97,6 @@ export default function EditTemplateModal({ open, onClose, template, onSuccess }
     }
     setNameError("");
 
-    if (demoTemplateUrl.trim() && !isValidHttpUrl(demoTemplateUrl.trim())) {
-      showAlterToast({
-        icon: "error",
-        title: "Enter a valid demo URL starting with http:// or https://.",
-      });
-      return;
-    }
-
     setIsSubmitting(true);
     try {
       const response = await TemplateService.updateTemplate({
@@ -116,7 +104,6 @@ export default function EditTemplateModal({ open, onClose, template, onSuccess }
         template_code: templateCode.trim() || undefined,
         name: name.trim(),
         description: description.trim(),
-        demo_template_url: demoTemplateUrl.trim(),
         isActive: Boolean(isActive),
         image: newImageFile || undefined,
       });
@@ -164,7 +151,7 @@ export default function EditTemplateModal({ open, onClose, template, onSuccess }
       PaperProps={{
         sx: {
           borderRadius: "16px",
-          p: { xs: 0.5, sm: 1 },
+          p: 1,
         },
       }}
     >
@@ -172,13 +159,12 @@ export default function EditTemplateModal({ open, onClose, template, onSuccess }
         sx={{
           display: "flex",
           justifyContent: "space-between",
-          alignItems: "flex-start",
-          gap: 1,
+          alignItems: "center",
           pb: 1,
           pt: 1.5,
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap", minWidth: 0 }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <Typography variant="h6" sx={{ fontWeight: 700, color: "#0F172A" }}>
             Edit Template
           </Typography>
@@ -281,39 +267,12 @@ export default function EditTemplateModal({ open, onClose, template, onSuccess }
             />
           </Box>
 
-          {/* Demo Template URL */}
-          <Box>
-            <Typography
-              variant="subtitle2"
-              sx={{ fontWeight: 600, mb: 0.75, color: "#1E293B" }}
-            >
-              Demo Template URL (Optional)
-            </Typography>
-            <TextField
-              fullWidth
-              size="small"
-              type="url"
-              placeholder="https://example.com"
-              value={demoTemplateUrl}
-              onChange={(e) => setDemoTemplateUrl(e.target.value)}
-              helperText="Vendors can open this URL to preview the live demo."
-              disabled={isSubmitting}
-              sx={{
-                "& .MuiOutlinedInput-root": {
-                  borderRadius: "8px",
-                },
-              }}
-            />
-          </Box>
-
           {/* Status Toggle */}
           <Box
             sx={{
               display: "flex",
-              flexDirection: { xs: "column", sm: "row" },
               justifyContent: "space-between",
-              alignItems: { xs: "flex-start", sm: "center" },
-              gap: 1.5,
+              alignItems: "center",
               p: 1.5,
               borderRadius: "10px",
               backgroundColor: "#F8FAFC",
@@ -498,7 +457,7 @@ export default function EditTemplateModal({ open, onClose, template, onSuccess }
         </Stack>
       </DialogContent>
 
-      <DialogActions sx={{ px: 2, py: 1.5, flexWrap: "wrap", gap: 1 }}>
+      <DialogActions sx={{ px: 2, py: 1.5 }}>
         <Button
           variant="outlined"
           onClick={handleClose}
@@ -541,12 +500,3 @@ EditTemplateModal.propTypes = {
   template: PropTypes.object,
   onSuccess: PropTypes.func,
 };
-
-function isValidHttpUrl(value) {
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
-}

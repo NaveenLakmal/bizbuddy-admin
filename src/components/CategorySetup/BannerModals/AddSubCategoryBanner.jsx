@@ -320,10 +320,7 @@ function AddSubCategoryBannerModal({ open, onClose, onAdd, onUpdate, editingBann
           top: '50%',
           left: '50%',
           transform: 'translate(-50%, -50%)',
-          width: { xs: 'calc(100vw - 24px)', sm: '85%', md: '60%' },
-          maxWidth: 'calc(100vw - 24px)',
-          maxHeight: 'calc(100vh - 24px)',
-          overflowY: 'auto',
+          width: '60%',
           bgcolor: 'background.paper',
           boxShadow: 24,
           p: 2,
@@ -333,7 +330,7 @@ function AddSubCategoryBannerModal({ open, onClose, onAdd, onUpdate, editingBann
         <IconButton onClick={onClose} sx={{ position: 'absolute', top: 16, right: 16 }}>
           <CloseIcon />
         </IconButton>
-        <Typography variant="h6" sx={{ marginBottom: 1.5, pr: 4 }}>
+        <Typography variant="h6" sx={{ marginBottom: 1.5 }}>
           {editingBanner ? 'Edit Sub Category Banner' : 'Add New Sub Category Banner'}
         </Typography>
         <form onSubmit={handleSubmit(onSave)}>

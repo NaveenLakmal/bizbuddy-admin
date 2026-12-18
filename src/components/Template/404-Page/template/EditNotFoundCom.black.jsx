@@ -31,7 +31,7 @@ const EditNotFoundComBlack = ({
                 backgroundPosition: "center",
                 position: "relative",
                 py: 4,
-                px: {xs: 2, sm: 3},
+                px: 3,
                 color: "#f5efe2",
                 overflow: "hidden",
             }}
@@ -110,10 +110,9 @@ const EditNotFoundComBlack = ({
             {isEditMode && (
                 <Box
                     sx={{
-                        position: {xs: "static", sm: "absolute"},
-                        top: {sm: 16},
-                        left: {sm: 16},
-                        mt: {xs: 2, sm: 0},
+                        position: "absolute",
+                        top: 16,
+                        left: 16,
                         zIndex: 10,
                         display: "flex",
                         flexDirection: "column",

@@ -328,7 +328,7 @@ function AddCategoryBannerModal({ open, onClose, onAdd, onUpdate, userRole, edit
 
   if (isLoadingUserId) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
         <CircularProgress />
       </Box>
     );
@@ -343,13 +343,10 @@ function AddCategoryBannerModal({ open, onClose, onAdd, onUpdate, userRole, edit
           top: '50%',
           left: '50%',
           transform: 'translate(-50%, -50%)',
-          width: { xs: 'calc(100vw - 24px)', sm: '85%', md: '60%' },
-          maxWidth: 'calc(100vw - 24px)',
-          maxHeight: 'calc(100vh - 24px)',
-          overflowY: 'auto',
+          width: '60%',
           bgcolor: 'background.paper',
           boxShadow: 24,
-          p: { xs: 2, sm: 4 },
+          p: 4,
           borderRadius: 2,
         }}
       >
@@ -364,7 +361,7 @@ function AddCategoryBannerModal({ open, onClose, onAdd, onUpdate, userRole, edit
           <CloseIcon />
         </IconButton>
 
-        <Typography variant="h6" id="add-banner-modal" sx={{ marginBottom: 2, pr: 4 }}>
+        <Typography variant="h6" id="add-banner-modal" sx={{ marginBottom: 2 }}>
           {editingBanner ? 'Edit Banner' : 'Add New Banner'}
         </Typography>
         <form onSubmit={handleSubmit(onSave)}>

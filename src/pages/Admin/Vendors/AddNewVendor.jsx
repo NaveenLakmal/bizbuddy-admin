@@ -1,4 +1,4 @@
-import {Box, Button, CircularProgress, Container, Grid, Typography} from '@mui/material';
+import {Box, Button, CircularProgress, Container, Dialog, DialogActions, DialogContent, DialogTitle, Grid, TextField, Typography} from '@mui/material';
 import CategoryIcon from '../../../assets/icons/vendors.png';
 import VendorInformation from '../../../components/Vendor/VendorInformation';
 import AccountInformation from '../../../components/Vendor/AccountInformation';
@@ -14,6 +14,49 @@ import {useMediaUserId} from "../../../hooks/useSpecialData";
 import SlugInformation from "../../../components/Vendor/SlugInformation.jsx";
 import {useUserType} from '../../../hooks/useUserData';
 import {showAlterToast} from "../../../utils/swalHelper.js";
+
+function CreateMainVendor() {
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  async function submit(event) {
+    event.preventDefault();
+    if (saving) return;
+    const requestBody = Object.fromEntries(new FormData(event.currentTarget));
+    setSaving(true);
+    try {
+      await apiPost({ path: '/wholesale/central/operator', requestBody });
+      showAlterToast({ icon: 'success', text: 'MainVendor account created.' });
+      setOpen(false);
+    } catch (error) {
+      showAlterToast({ icon: 'error', text: error.response?.data?.message || 'Could not create MainVendor.' });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return <>
+    <Button variant="outlined" onClick={() => setOpen(true)}>Create MainVendor</Button>
+    <Dialog open={open} onClose={saving ? undefined : () => setOpen(false)} fullWidth>
+      <Box component="form" onSubmit={submit}>
+        <DialogTitle>Create MainVendor</DialogTitle>
+        <DialogContent>
+          <Typography>This account manages the central catalog and has no customer shop.</Typography>
+          <TextField margin="dense" fullWidth required name="f_name" label="First name" />
+          <TextField margin="dense" fullWidth required name="l_name" label="Last name" />
+          <TextField margin="dense" fullWidth required name="email" label="Email" type="email" />
+          <TextField margin="dense" fullWidth required name="phone" label="Phone" type="tel" />
+          <TextField margin="dense" fullWidth required name="password" label="Password"
+            type="password" autoComplete="new-password" inputProps={{ minLength: 8 }} />
+        </DialogContent>
+        <DialogActions>
+          <Button disabled={saving} onClick={() => setOpen(false)}>Cancel</Button>
+          <Button disabled={saving} type="submit" variant="contained">Create account</Button>
+        </DialogActions>
+      </Box>
+    </Dialog>
+  </>;
+}
 
 // Define your validation schema using Yup
 const validationSchema = yup.object({
@@ -241,7 +284,7 @@ function AddNewVendor() {
 
   if (isLoadingUserId) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
         <CircularProgress />
       </Box>
     );
@@ -254,6 +297,7 @@ function AddNewVendor() {
         <Typography variant="h5" color="textPrimary">
           Add New Vendor
         </Typography>
+        {userType === 'Admin' && <CreateMainVendor />}
       </Box>
       <Grid container spacing={2}>
           <Grid item xs={12}>
@@ -286,7 +330,7 @@ function AddNewVendor() {
                   errors={errors}
               />
           </Grid>
-        <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 2 }}>
+        <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
           <Button variant="outlined" sx={{ width: 100 }} onClick={handleReset}>
             Reset
           </Button>

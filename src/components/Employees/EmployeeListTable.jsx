@@ -39,17 +39,16 @@ function EmployeeListTable({
     >
       <Grid
         container
-        spacing={1.5}
         alignItems="center"
         justifyContent="space-between"
         sx={{ marginBottom: 2 }}
       >
-        <Grid item xs={12} sm="auto">
+        <Grid item>
           <Typography variant="h6" color="textPrimary">
             {componentTitle}
           </Typography>
         </Grid>
-        <Grid item xs={12} sm={4}>
+        <Grid item xs={4}>
           <MSearchField
             value={searchTerm}
             onChange={handleSearchChange}
@@ -60,7 +59,7 @@ function EmployeeListTable({
       </Grid>
       <Box sx={{ marginTop: 2 }}>
         <Box sx={{ overflowX: "auto", borderRadius: 1 }}>
-          <table style={{ width: "100%", minWidth: "680px", borderCollapse: "collapse" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead style={{ backgroundColor: "#f4f4f4" }}>
               <tr>
                 <th
@@ -245,7 +244,6 @@ function EmployeeListTable({
             marginTop: 2,
             display: "flex",
             justifyContent: "center",
-            "& .MuiPagination-ul": { flexWrap: "wrap", justifyContent: "center" },
             "&:focus": { outline: "none" },
           }}
         />

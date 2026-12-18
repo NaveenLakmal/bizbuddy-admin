@@ -30,8 +30,7 @@ function AdChattingCustomers({
 
   return (
     <Box sx={{ 
-      height: { xs: '42vh', md: '79vh' },
-      minHeight: { xs: 280, md: 0 },
+      height: '79vh',
       display: 'flex',
       flexDirection: 'column',
       overflow: 'hidden',
@@ -117,7 +116,7 @@ function AdChattingCustomers({
                     )}
                   </>
                 }
-                sx={{ marginLeft: 2, minWidth: 0, '& .MuiListItemText-primary': { overflowWrap: 'anywhere' } }}
+                sx={{ marginLeft: 2 }}
               />
             </ListItem>
           ))}

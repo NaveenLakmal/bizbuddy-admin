@@ -84,7 +84,7 @@ export default function ViewTemplateModal({ open, onClose, templateId, onEdit })
       PaperProps={{
         sx: {
           borderRadius: "16px",
-          p: { xs: 0.5, sm: 1 },
+          p: 1,
         },
       }}
     >
@@ -92,13 +92,12 @@ export default function ViewTemplateModal({ open, onClose, templateId, onEdit })
         sx={{
           display: "flex",
           justifyContent: "space-between",
-          alignItems: "flex-start",
-          gap: 1,
+          alignItems: "center",
           pb: 1,
           pt: 1.5,
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap", minWidth: 0 }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <Typography variant="h6" sx={{ fontWeight: 700, color: "#0F172A" }}>
             Template Details
           </Typography>
@@ -263,7 +262,7 @@ export default function ViewTemplateModal({ open, onClose, templateId, onEdit })
 
                 {/* Audit & Timestamps */}
                 <Grid container spacing={2}>
-                  <Grid item xs={12} sm={6}>
+                  <Grid item xs={6}>
                     <Box
                       sx={{
                         p: 1.5,
@@ -292,7 +291,7 @@ export default function ViewTemplateModal({ open, onClose, templateId, onEdit })
                     </Box>
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid item xs={6}>
                     <Box
                       sx={{
                         p: 1.5,
@@ -357,7 +356,7 @@ export default function ViewTemplateModal({ open, onClose, templateId, onEdit })
         )}
       </DialogContent>
 
-      <DialogActions sx={{ px: 2, py: 1.5, flexWrap: "wrap", gap: 1 }}>
+      <DialogActions sx={{ px: 2, py: 1.5 }}>
         {template && onEdit && (
           <Button
             variant="contained"

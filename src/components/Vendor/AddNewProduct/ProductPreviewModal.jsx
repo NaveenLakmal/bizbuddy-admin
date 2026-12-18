@@ -20,7 +20,8 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { apiPost } from '../../../api/apiManager';
-import ImageService from '../../../service/ImageService';
+
+const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 const ProductPreviewModal = ({ open, onClose, product }) => {
   const [selectedImage, setSelectedImage] = useState(product.thumbnail);
@@ -78,7 +79,7 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
   }, [attributeIdsString]);
 
   const calculateFinalPrice = () => {
-    const unitPrice = parseFloat(String(product.unitPrice || "").replaceAll(",", "")) || 0;
+    const unitPrice = parseFloat(product.unitPrice) || 0;
     const discountAmount = parseFloat(product.DiscountAmount) || 0;
 
     if (product.DiscountType === "FLAT") {
@@ -90,12 +91,7 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
   };
 
   const finalPrice = calculateFinalPrice();
-  const unitPrice = parseFloat(String(product.unitPrice || "").replaceAll(",", "")) || 0;
-  const hasDropshipPrice =
-    product.dropshipPrice !== undefined &&
-    product.dropshipPrice !== null &&
-    String(product.dropshipPrice).trim() !== "";
-  const dropshipPrice = parseFloat(String(product.dropshipPrice || "").replaceAll(",", "")) || 0;
+  const unitPrice = parseFloat(product.unitPrice) || 0;
 
   return (
     <Modal open={open} onClose={onClose}>
@@ -105,47 +101,35 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
           top: "50%",
           left: "50%",
           transform: "translate(-50%, -50%)",
-          width: { xs: "calc(100vw - 24px)", md: 1000 },
-          maxWidth: "calc(100vw - 24px)",
-          maxHeight: "calc(100vh - 24px)",
-          overflowY: "auto",
+          width: 1000,
           bgcolor: "background.paper",
           borderRadius: 2,
           boxShadow: 24,
-          p: { xs: 2, sm: 3, md: 4 },
+          p: 4,
         }}
       >
         <IconButton
-          sx={{ position: "absolute", top: 8, right: 8, zIndex: 1 }}
+          sx={{ position: "absolute", top: 8, right: 8 }}
           onClick={onClose}
         >
           <CloseIcon />
         </IconButton>
         <Grid container spacing={2}>
           {/* Left: Image Section */}
-          <Grid item xs={12} md={4}>
-            <Box
-              sx={{
-                display: "flex",
-                flexDirection: { xs: "column-reverse", sm: "row" },
-                gap: { xs: 1.5, sm: 0 },
-              }}
-            >
+          <Grid item xs={4}>
+            <Box sx={{ display: "flex" }}>
               {/* Scrollable Thumbnails */}
               {thumbnailImages.length > 0 ? (
                 <Box
                   sx={{
                     display: "flex",
-                    flexDirection: { xs: "row", sm: "column" },
+                    flexDirection: "column",
                     gap: 1,
-                    mr: { xs: 0, sm: 2 },
-                    height: { xs: "auto", sm: 300 },
-                    overflowX: { xs: "auto", sm: "visible" },
-                    overflowY: { xs: "visible", sm: "auto" },
-                    pb: { xs: 0.5, sm: 0 },
+                    mr: 2,
+                    height: 300,
+                    overflowY: "auto",
                     "&::-webkit-scrollbar": {
                       width: "6px",
-                      height: "6px",
                     },
                     "&::-webkit-scrollbar-thumb": {
                       backgroundColor: "#b0b0b0",
@@ -161,7 +145,6 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
                         cursor: "pointer",
                         borderRadius: 1,
                         overflow: "hidden",
-                        flexShrink: 0,
                         border:
                           selectedImage === image
                             ? "2px solid #1976d2"
@@ -174,7 +157,7 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
                       }}
                     >
                       <img
-                        src={ImageService.getImage({ name: image, type: "brand" })}
+                        src={`${BASE_URL}/media/${image}?type=brand`}
                         alt={`Thumbnail ${index + 1}`}
                         style={{
                           width: "100%",
@@ -198,12 +181,12 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
                     borderRadius: 1,
                     overflow: "hidden",
                     flexGrow: 1,
-                    height: { xs: 200, sm: 250 },
+                    height: 250,
                     width: "100%",
                   }}
                 >
                   <img
-                    src={ImageService.getImage({ name: product.thumbnail, type: "brand" })}
+                    src={`${BASE_URL}/media/${product.thumbnail}?type=brand`}
                     alt="Selected product"
                     style={{ width: "100%", height: "auto" }}
                     onError={() => {
@@ -216,12 +199,8 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
           </Grid>
 
           {/* Middle: Details Section */}
-          <Grid item xs={12} md={5}>
-            <Typography
-              variant="h5"
-              gutterBottom
-              sx={{ pr: { xs: 4, md: 0 }, overflowWrap: "anywhere" }}
-            >
+          <Grid item xs={5}>
+            <Typography variant="h5" gutterBottom>
               {product.productName}
             </Typography>
 
@@ -229,37 +208,18 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
               {product.shortDescription}
             </Typography>
 
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap", mb: 2 }}>
-              <Box>
-                {hasDropshipPrice && (
-                  <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
-                    Recommended Selling Price (market price)
-                  </Typography>
-                )}
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                  <Typography variant="h6" color="primary">
-                    Rs. {finalPrice.toFixed(2)}
-                  </Typography>
-                  {unitPrice !== finalPrice && (
-                    <Typography
-                      variant="body1"
-                      color="text.secondary"
-                      sx={{ textDecoration: "line-through" }}
-                    >
-                      Rs. {unitPrice.toFixed(2)}
-                    </Typography>
-                  )}
-                </Box>
-              </Box>
-              {hasDropshipPrice && (
-                <Box sx={{ pl: 1.5, borderLeft: "1px solid #e0e0e0" }}>
-                  <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
-                    Drop Shipping Price
-                  </Typography>
-                  <Typography variant="h6" color="text.primary">
-                    Rs. {dropshipPrice.toFixed(2)}
-                  </Typography>
-                </Box>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
+              <Typography variant="h6" color="primary">
+                Rs. {finalPrice.toFixed(2)}
+              </Typography>
+              {unitPrice !== finalPrice && (
+                <Typography
+                  variant="body1"
+                  color="text.secondary"
+                  sx={{ textDecoration: "line-through" }}
+                >
+                  Rs. {unitPrice.toFixed(2)}
+                </Typography>
               )}
             </Box>
 
@@ -289,7 +249,7 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
           </Grid>
 
           {/* Right: Action Buttons */}
-          <Grid item xs={12} md={3} sx={{ mt: { xs: 1, md: 25 } }}>
+          <Grid item xs={3} sx={{ mt: 25 }}>
             <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
               <Button
                 variant="contained"
@@ -350,7 +310,7 @@ const ProductPreviewModal = ({ open, onClose, product }) => {
                 </Typography>
                 {product.specifications && product.specifications.length > 0 ? (
                   <TableContainer>
-                    <Table sx={{ minWidth: 320 }}>
+                    <Table>
                       <TableHead>
                         <TableRow>
                           <TableCell sx={{ fontWeight: "bold" }}>Specification</TableCell>
@@ -394,8 +354,8 @@ ProductPreviewModal.propTypes = {
     ),
     productName: PropTypes.string,
     shortDescription: PropTypes.string,
+    productType: PropTypes.number,
     unitPrice: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-    dropshipPrice: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     DiscountAmount: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     DiscountType: PropTypes.oneOf(["FLAT", "PERCENT"]),
     attributeValues: PropTypes.arrayOf(

@@ -108,7 +108,7 @@ function ApprovedBanners() {
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
-                minHeight: "calc(100vh - 64px)",
+                height: "100vh",
               }}
             >
               <CircularProgress />

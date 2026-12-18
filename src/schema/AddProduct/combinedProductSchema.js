@@ -7,6 +7,7 @@ const unitPriceRegex = /^(?=.*\d)^(\d{1,3}(,\d{3})*|\d+)(\.\d{1,2})?$/;
 export const combinedProductSchema = yup.object().shape({
   // Basic product info
   productName: yup.string().required("Product Name is required"),
+  productType: yup.string().required("Product Type is required"),
   description: yup.string().optional(),
   shortDescription: yup.string().required("Short Description is required"),
 
@@ -54,15 +55,27 @@ export const combinedProductSchema = yup.object().shape({
   brand: yup
     .object()
     .shape({
-      value: yup.string().required("Brand is required"),
+      value: yup.string(),
       label: yup.string(),
     })
     .nullable()
-    .required("Brand is required"),
+    .when("productType", {
+      is: "2",
+      then: (schema) => schema.required("Brand is required"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
 
-  productSKU: yup.string().optional(),
+  productSKU: yup.string().when("productType", {
+    is: "2",
+    then: (schema) => schema.optional(),
+    otherwise: (schema) => schema.notRequired(),
+  }),
 
-  unit: yup.string().required("Unit is required"),
+  unit: yup.string().when("productType", {
+    is: "2",
+    then: (schema) => schema.required("Unit is required"),
+    otherwise: (schema) => schema.notRequired(),
+  }),
 
   searchtags: yup
     .array()
@@ -87,25 +100,35 @@ export const combinedProductSchema = yup.object().shape({
     )
     .required("Unit Price is required"),
 
-  MinimumOrderQty: yup.string()
-    .required("Minimum Order Qty is required")
-    .matches(positiveNumberRegex, "Must be a positive number")
-    .test("is-greater-than-zero", "Must be greater than zero", (value) => {
-      if (value) {
-        return parseInt(value, 10) > 0;
-      }
-      return true;
-    }),
+  MinimumOrderQty: yup.string().when("productType", {
+    is: "2",
+    then: (schema) =>
+      schema
+        .required("Minimum Order Qty is required")
+        .matches(positiveNumberRegex, "Must be a positive number")
+        .test("is-greater-than-zero", "Must be greater than zero", (value) => {
+          if (value) {
+            return parseInt(value, 10) > 0;
+          }
+          return true;
+        }),
+    otherwise: (schema) => schema.notRequired(),
+  }),
 
-  CurrentStockQty: yup.string()
-    .required("Current Stock Quantity is required")
-    .matches(positiveNumberRegex, "Must be positive number")
-    .test("is-greater-than-zero", "Must be greater than zero", (value) => {
-      if (value) {
-        return parseInt(value, 10) > 0;
-      }
-      return true;
-    }),
+  CurrentStockQty: yup.string().when("productType", {
+    is: "2",
+    then: (schema) =>
+      schema
+        .required("Current Stock Quantity is required")
+        .matches(positiveNumberRegex, "Must be positive number")
+        .test("is-greater-than-zero", "Must be greater than zero", (value) => {
+          if (value) {
+            return parseInt(value, 10) > 0;
+          }
+          return true;
+        }),
+    otherwise: (schema) => schema.notRequired(),
+  }),
 
   DiscountAmount: yup
     .string()
@@ -176,14 +199,24 @@ export const combinedProductSchema = yup.object().shape({
   ShippingMethod: yup
     .array()
     .of(yup.string())
-    .min(1, "At least one shipping method must be selected")
-    .required("Shipping Method is required"),
+    .when("productType", {
+      is: "2",
+      then: (schema) =>
+        schema
+          .min(1, "At least one shipping method must be selected")
+          .required("Shipping Method is required"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
 
   ShippingCost: yup
     .string()
     .when(
-      ["ShippingMethod", "freeShipping"],
-      ([shippingMethod, freeShipping], schema) => {
+      ["ShippingMethod", "freeShipping", "productType"],
+      ([shippingMethod, freeShipping, productType], schema) => {
+        if (productType !== "2") {
+          return schema.notRequired();
+        }
+
         const isShippingAvailable =
           shippingMethod && shippingMethod.includes("ShippingAvailable");
 
@@ -214,8 +247,12 @@ export const combinedProductSchema = yup.object().shape({
   ShippingDays: yup
     .string()
     .when(
-      ["ShippingMethod"],
-      ([shippingMethod], schema) => {
+      ["ShippingMethod", "productType"],
+      ([shippingMethod, productType], schema) => {
+        if (productType !== "2") {
+          return schema.notRequired();
+        }
+
         const isShippingAvailable =
           shippingMethod && shippingMethod.includes("ShippingAvailable");
 
@@ -252,20 +289,25 @@ export const combinedProductSchema = yup.object().shape({
   link: yup.string().optional().nullable(),
   youtubeLink: yup.string().optional().nullable(),
 
-  // Product variations
-  combinations: yup.array().of(
-    yup.object().shape({
-      image: yup.string().required("Image is required"),
-      price: yup
-        .string()
-        .required("Price is required")
-        .matches(positiveNumberRegex, "Price must be a positive number"),
-      stock: yup
-        .string()
-        .required("Stock is required")
-        .matches(positiveNumberRegex, "Stock must be a positive number"),
-    })
-  ),
+  // Product variations (only for product type 2)
+  combinations: yup.array().when("productType", {
+    is: "2",
+    then: (schema) =>
+      schema.of(
+        yup.object().shape({
+          image: yup.string().required("Image is required"),
+          price: yup
+            .string()
+            .required("Price is required")
+            .matches(positiveNumberRegex, "Price must be a positive number"),
+          stock: yup
+            .string()
+            .required("Stock is required")
+            .matches(positiveNumberRegex, "Stock must be a positive number"),
+        })
+      ),
+    otherwise: (schema) => schema.notRequired(),
+  }),
 
   // Optional fields
   bundle: yup.mixed().nullable(),
@@ -280,52 +322,4 @@ export const combinedProductSchema = yup.object().shape({
   NewProductBadge: yup.string(),
   FeatureProduct: yup.string(),
   ClearanceSale: yup.string(),
-});
-
-export const masterProductSchema = combinedProductSchema.shape({
-  dropshipPrice: yup
-    .string()
-    .required("Drop Shipping Price is required")
-    .matches(
-      unitPriceRegex,
-      "Drop Shipping Price must be a positive number and can include commas"
-    )
-    .test(
-      "is-greater-than-zero",
-      "Drop Shipping Price must be greater than zero",
-      (value) => {
-        if (!value) return true;
-        return parseFloat(String(value).replace(/,/g, "")) > 0;
-      }
-    )
-    .test(
-      "not-exceed-market-price",
-      "Drop Shipping Price cannot exceed Recommended Selling Price (market price)",
-      function (value) {
-        if (!value) return true;
-        const dropshipNum = parseFloat(String(value).replace(/,/g, ""));
-        const marketRaw = this.parent.unitPrice;
-        if (!marketRaw) return true;
-        const marketNum = parseFloat(String(marketRaw).replace(/,/g, ""));
-        if (Number.isNaN(dropshipNum) || Number.isNaN(marketNum) || marketNum <= 0) {
-          return true;
-        }
-        return dropshipNum <= marketNum;
-      }
-    ),
-  unitPrice: yup
-    .string()
-    .required("Recommended Selling Price (market price) is required")
-    .matches(
-      unitPriceRegex,
-      "Recommended Selling Price (market price) must be a positive number and can include commas"
-    )
-    .test(
-      "is-greater-than-zero",
-      "Recommended Selling Price (market price) must be greater than zero",
-      (value) => {
-        if (!value) return true;
-        return parseFloat(String(value).replace(/,/g, "")) > 0;
-      }
-    ),
 });

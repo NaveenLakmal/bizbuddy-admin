@@ -372,7 +372,7 @@ function AddSubSubSubCategoryBannerModal({ open, onClose, onAdd, onUpdate, editi
 
   if (isLoadingUserId) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
         <CircularProgress />
       </Box>
     );
@@ -387,10 +387,7 @@ function AddSubSubSubCategoryBannerModal({ open, onClose, onAdd, onUpdate, editi
           top: '50%',
           left: '50%',
           transform: 'translate(-50%, -50%)',
-          width: { xs: 'calc(100vw - 24px)', sm: '85%', md: '60%' },
-          maxWidth: 'calc(100vw - 24px)',
-          maxHeight: 'calc(100vh - 24px)',
-          overflowY: 'auto',
+          width: '60%',
           bgcolor: 'background.paper',
           boxShadow: 24,
           p: 2,
@@ -400,7 +397,7 @@ function AddSubSubSubCategoryBannerModal({ open, onClose, onAdd, onUpdate, editi
         <IconButton onClick={onClose} sx={{ position: 'absolute', top: 16, right: 16 }}>
           <CloseIcon />
         </IconButton>
-        <Typography variant="h6" sx={{ marginBottom: 1.5, pr: 4 }}>
+        <Typography variant="h6" sx={{ marginBottom: 1.5 }}>
           {editingBanner ? 'Edit Sub Sub Sub Category Banner' : 'Add New Sub Sub Sub Category Banner'}
         </Typography>
         <form onSubmit={handleSubmit(onSave)}>
@@ -419,7 +416,7 @@ function AddSubSubSubCategoryBannerModal({ open, onClose, onAdd, onUpdate, editi
               />
             </Grid>
 
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={3}>
               <MSearchableDropdown
                 control={control}
                 label="Category"
@@ -433,7 +430,7 @@ function AddSubSubSubCategoryBannerModal({ open, onClose, onAdd, onUpdate, editi
               />
             </Grid>
 
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={3}>
               <MSearchableDropdown
                 control={control}
                 label="Sub Category"
@@ -447,7 +444,7 @@ function AddSubSubSubCategoryBannerModal({ open, onClose, onAdd, onUpdate, editi
               />
             </Grid>
 
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={3}>
               <MSearchableDropdown
                 control={control}
                 label="Sub Sub Category"
@@ -461,7 +458,7 @@ function AddSubSubSubCategoryBannerModal({ open, onClose, onAdd, onUpdate, editi
               />
             </Grid>
 
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={3}>
               <MSearchableDropdown
                 control={control}
                 label="Sub Sub Sub Category"

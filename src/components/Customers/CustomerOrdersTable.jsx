@@ -1,7 +1,6 @@
-import OrderStatusChip from '../Orders/OrderStatusChip';
 import { useState, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
-import {Box, Typography, Grid, Button, useTheme,  CircularProgress, Pagination} from '@mui/material';
+import {Box, Typography, Grid, Button, useTheme, Chip, CircularProgress, Pagination} from '@mui/material';
 import {Download as DownloadIcon} from '@mui/icons-material';
 import {useParams} from 'react-router-dom';
 import axios from 'axios';
@@ -193,6 +192,56 @@ function CustomerOrdersTable({
     const displayTotalPages = effectiveUserId ? totalPages : (propTotalPages || 1);
     const isTableLoading = effectiveUserId ? loading : (propLoading || false);
 
+    const getStatusChip = (status) => {
+        if (!status) return <Chip label="N/A" size="small"/>;
+
+        const formatStatus = (statusStr) =>
+            String(statusStr)
+                .replace(/_/g, ' ')
+                .toLowerCase()
+                .replace(/\b\w/g, (char) => char.toUpperCase());
+
+        const normalizedStatus = String(status).toUpperCase();
+        let color;
+        switch (normalizedStatus) {
+            case 'PENDING':
+                color = theme.palette.warning.light;
+                break;
+            case 'PACKAGING':
+                color = theme.palette.secondary.main;
+                break;
+            case 'OUT_OF_DELIVERY':
+                color = theme.palette.error.dark;
+                break;
+            case 'DELIVERED':
+                color = theme.palette.success.dark;
+                break;
+            case 'COMPLETED':
+                color = theme.palette.success.light;
+                break;
+            case 'RETURNED':
+                color = theme.palette.warning.main;
+                break;
+            case 'FAILED_TO_DELIVER':
+                color = theme.palette.error.main;
+                break;
+            case 'CANCELED':
+                color = theme.palette.warning.dark;
+                break;
+            default:
+                color = theme.palette.grey?.[500] || 'grey';
+                break;
+        }
+
+        return (
+            <Chip
+                label={formatStatus(status)}
+                size="small"
+                sx={{textTransform: 'none', color: 'white', bgcolor: `${color}`}}
+            />
+        );
+    };
+
     const formatPrice = (price) => {
         const numPrice = Number(price);
         if (isNaN(numPrice)) return 'N/A';
@@ -206,23 +255,13 @@ function CustomerOrdersTable({
 
     return (
         <Box sx={{backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2}}>
-            <Grid container spacing={1.5} alignItems="center" justifyContent="space-between" sx={{marginBottom: 2}}>
-                <Grid item xs={12} sm="auto">
+            <Grid container alignItems="center" justifyContent="space-between" sx={{marginBottom: 2}}>
+                <Grid item>
                     <Typography variant="h6" color="textPrimary">
                         Customer Orders
                     </Typography>
                 </Grid>
-                <Grid
-                    item
-                    xs={12}
-                    sm="auto"
-                    sx={{
-                        display: 'flex',
-                        flexDirection: {xs: 'column', sm: 'row'},
-                        alignItems: {xs: 'stretch', sm: 'center'},
-                        gap: {xs: 1.5, sm: 2},
-                    }}
-                >
+                <Grid item sx={{display: 'flex', alignItems: 'center'}}>
                     <MSearchField
                         value={searchTerm}
                         onChange={handleSearchChange}
@@ -234,13 +273,13 @@ function CustomerOrdersTable({
                         onClick={handleExport}
                         disabled={isExporting || !effectiveUserId}
                         sx={{
+                            marginLeft: 2,
                             paddingRight: 2,
                             display: 'flex',
                             height: '36px',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            width: {xs: '100%', sm: '130px'},
-                            flexShrink: 0,
+                            width: '130px',
                             fontWeight: theme.typography.button.fontWeight,
                             fontSize: theme.typography.button.fontSize,
                             '&:focus': {outline: 'none'},
@@ -264,7 +303,7 @@ function CustomerOrdersTable({
             </Grid>
             <Box sx={{marginTop: 2}}>
                 <Box sx={{overflowX: 'auto', borderRadius: 1}}>
-                    <table style={{width: '100%', minWidth: '500px', borderCollapse: 'collapse'}}>
+                    <table style={{width: '100%', borderCollapse: 'collapse'}}>
                         <thead style={{backgroundColor: '#f4f4f4'}}>
                         <tr>
                             <th
@@ -376,7 +415,7 @@ function CustomerOrdersTable({
                                             textAlign: 'left',
                                         }}
                                     >
-                                        <OrderStatusChip status={order.status} />
+                                        {getStatusChip(order.status)}
                                     </td>
                                 </tr>
                             ))
@@ -392,7 +431,6 @@ function CustomerOrdersTable({
                                 color="primary"
                                 showFirstButton
                                 showLastButton
-                                sx={{'& .MuiPagination-ul': {flexWrap: 'wrap', justifyContent: 'center'}}}
                             />
                         </Box>
                     )}

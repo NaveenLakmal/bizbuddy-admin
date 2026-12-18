@@ -42,6 +42,7 @@ function ProductGalleryTable({ control }) {
       title: 'Product ABC',
       brand: 'Brand X',
       category: 'Electronics',
+      productType: 'Gadget',
       productUnit: 'pcs',
       currentStock: 20,
       sku: '123ABC',
@@ -52,6 +53,7 @@ function ProductGalleryTable({ control }) {
       title: 'Product XYZ',
       brand: 'Brand Y',
       category: 'Home Appliances',
+      productType: 'Appliance',
       productUnit: 'kg',
       currentStock: 50,
       sku: '456XYZ',
@@ -103,7 +105,7 @@ function ProductGalleryTable({ control }) {
           />
         </Grid>
 
-        <Grid item xs={12} sm={6} md={3} sx={{ mt: { xs: 0, sm: 3.5 } }}>
+        <Grid item xs={12} sm={6} md={3} mt={3.5}>
           <MSearchField
             value={searchTerm}
             onChange={handleSearchChange}

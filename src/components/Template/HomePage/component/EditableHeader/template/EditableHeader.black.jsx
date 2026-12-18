@@ -262,9 +262,9 @@ const EditableHeaderBlack = ({ tempData, selectedColorPalette }) => {
                 alt={(tempData?.showLogoText && tempData?.logoText) ? tempData.logoText : "Logo"}
                 sx={{
                   maxHeight: 46,
-                  maxWidth: { xs: 110, sm: 160 },
+                  maxWidth: 160,
                   height: "auto",
-                  objectFit: "cover",
+                  objectFit: "contain",
                   borderRadius: getLogoRadiusStyle(tempData?.logo),
                   mb: (tempData?.showLogoText && (tempData?.logoText || "Black Edition")) ? 0.3 : 0,
                 }}
@@ -276,13 +276,10 @@ const EditableHeaderBlack = ({ tempData, selectedColorPalette }) => {
                   fontFamily: "'Cinzel', 'Playfair Display', serif",
                   fontSize: { xs: "0.8rem", md: "1rem" },
                   fontWeight: 700,
-                  letterSpacing: { xs: "0.12em", sm: "0.3em" },
+                  letterSpacing: "0.3em",
                   color: primaryColor,
                   textTransform: "uppercase",
                   whiteSpace: "nowrap",
-                  maxWidth: { xs: 140, sm: "none" },
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
                   textShadow: `0 1px 12px ${alpha(primaryColor, 0.25)}`,
                 }}
               >
@@ -351,7 +348,7 @@ const EditableHeaderBlack = ({ tempData, selectedColorPalette }) => {
 
       {/* Mobile Navigation Drawer */}
       <Drawer anchor="left" open={drawerOpen} onClose={() => setDrawerOpen(false)}>
-        <Box sx={{ width: 270, maxWidth: "85vw", p: 2.5, bgcolor: "#141414", height: "100%", color: "#ffffff" }}>
+        <Box sx={{ width: 270, p: 2.5, bgcolor: "#141414", height: "100%", color: "#ffffff" }}>
           {/* Drawer Header with Logo & Brand */}
           <Box
             sx={{

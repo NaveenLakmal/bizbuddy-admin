@@ -284,7 +284,6 @@ export default function TemplateManagement() {
               borderRadius: "14px",
               background: `linear-gradient(135deg, ${theme.palette.primary.main}18 0%, ${theme.palette.primary.main}35 100%)`,
               color: theme.palette.primary.main,
-              flexShrink: 0,
             }}
           >
             <BackupTableIcon sx={{ fontSize: 28 }} />
@@ -302,14 +301,13 @@ export default function TemplateManagement() {
           </Box>
         </Box>
 
-        <Stack direction="row" spacing={1.5} alignItems="center" sx={{ width: { xs: "100%", sm: "auto" } }}>
+        <Stack direction="row" spacing={1.5} alignItems="center">
           <Button
             variant="contained"
             color="primary"
             startIcon={<AddIcon />}
             onClick={handleOpenCreate}
             sx={{
-              width: { xs: "100%", sm: "auto" },
               borderRadius: "10px",
               textTransform: "none",
               fontWeight: 700,
@@ -398,7 +396,6 @@ export default function TemplateManagement() {
                 display: "flex",
                 justifyContent: "flex-end",
                 alignItems: "center",
-                flexWrap: "wrap",
                 gap: 1.5,
               }}
             >
@@ -551,14 +548,12 @@ export default function TemplateManagement() {
 
                       {/* Card Content */}
                       <CardContent sx={{ p: 2, flexGrow: 1, display: "flex", flexDirection: "column" }}>
-                        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 0.75, mb: 0.5 }}>
+                        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 0.5 }}>
                           <Typography
                             variant="subtitle1"
                             sx={{
                               fontWeight: 700,
                               color: "#0F172A",
-                              minWidth: 0,
-                              overflowWrap: "anywhere",
                             }}
                           >
                             {template.name}
@@ -675,10 +670,6 @@ export default function TemplateManagement() {
             marginTop: 2,
             display: 'flex',
             justifyContent: 'center',
-            '& .MuiPagination-ul': {
-              flexWrap: 'wrap',
-              justifyContent: 'center',
-            },
             '&:focus': { outline: 'none' },
           }}
         />

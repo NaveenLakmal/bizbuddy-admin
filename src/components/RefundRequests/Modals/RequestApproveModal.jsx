@@ -26,22 +26,19 @@ const RequestRejectModal = ({
         <Box
           sx={{
             position: "absolute",
-            top: "50%",
+            top: "43%",
             left: "50%",
             transform: "translate(-50%, -50%)",
-            width: { xs: "calc(100vw - 24px)", sm: 500 },
-            maxWidth: "100%",
-            minHeight: 350,
-            maxHeight: "calc(100vh - 24px)",
-            overflowY: "auto",
+            width: 500,
+            height: 350,
             bgcolor: "background.paper",
             boxShadow: 24,
-            p: { xs: 2, sm: 3 },
+            p: 3,
             borderRadius: 1,
           }}
         >
           {/* Photo at the middle-top */}
-          <Box display="flex" justifyContent="center" mb={{ xs: 2.5, sm: 5 }}>
+          <Box display="flex" justifyContent="center" mb={5}>
             <img
 
 

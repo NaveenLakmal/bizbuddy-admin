@@ -75,10 +75,7 @@ const NewPageCreatingModal = ({ open, onClose, handleCreatePage }) => {
             <Paper
                 sx={{
                     width: { xs: "90%", sm: 400 },
-                    maxWidth: "calc(100vw - 24px)",
-                    maxHeight: "calc(100vh - 24px)",
-                    overflowY: "auto",
-                    p: { xs: 2.5, sm: 3 },
+                    p: 3,
                     borderRadius: 2,
                     boxShadow: 24,
                     background: "white",
@@ -141,7 +138,7 @@ const NewPageCreatingModal = ({ open, onClose, handleCreatePage }) => {
                     </Typography>
                 </DialogContent>
 
-                <DialogActions sx={{ p: 0, gap: 1, flexWrap: "wrap" }}>
+                <DialogActions sx={{ p: 0, gap: 1 }}>
                     <Button
                         onClick={onClose}
                         variant="outlined"

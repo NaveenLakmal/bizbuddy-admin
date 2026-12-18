@@ -54,7 +54,7 @@ function ProductReviewsTable({ reviews = [], page, totalPages, setPage, fetchRev
       {/* Table */}
       <Box sx={{ marginTop: 2 }}>
         <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-          <table style={{ width: '100%', minWidth: '640px', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead style={{ backgroundColor: '#f4f4f4' }}>
               <tr>
                 <th style={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>
@@ -107,7 +107,7 @@ function ProductReviewsTable({ reviews = [], page, totalPages, setPage, fetchRev
                     <td style={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0', fontSize: theme.typography.body2.fontSize, textAlign: 'left' }}>
                       {review.review_description}
                     </td>
-                    <td style={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                    <td style={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0', textAlign: 'center' }}>
                       <IconButton color="primary" sx={{ marginRight: 1 }}>
                         <ViewIcon />
                       </IconButton>
@@ -131,12 +131,7 @@ function ProductReviewsTable({ reviews = [], page, totalPages, setPage, fetchRev
           onChange={(_, newPage) => setPage(newPage)}
           color="primary"
           size="large"
-          sx={{
-            marginTop: 2,
-            display: 'flex',
-            justifyContent: 'center',
-            '& .MuiPagination-ul': { flexWrap: 'wrap', justifyContent: 'center' },
-          }}
+          sx={{ marginTop: 2, display: 'flex', justifyContent: 'center' }}
         />
       )}
     </Box>

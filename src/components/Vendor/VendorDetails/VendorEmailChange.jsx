@@ -72,12 +72,10 @@ const VendorEmailChange = ({vendorInfo}) => {
   return (
     <Box
       sx={{
-        p: { xs: 2, sm: 3 },
+        p: 3,
         borderRadius: "8px",
         backgroundColor: "#ffffff",
         width: "100%",
-        minWidth: 0,
-        boxSizing: "border-box",
       }}
     >
       <Box display="flex" justifyContent="flex-start" alignItems="center" mb={2}>
@@ -90,7 +88,7 @@ const VendorEmailChange = ({vendorInfo}) => {
         sx={{ 
             bgcolor: alpha(theme.palette.error.main, .15),
             color: alpha(theme.palette.error.main, 1),
-            padding: { xs: 1.5, sm: 2 },
+            padding: 2,
             borderRadius: 1,
             fontSize: theme.typography.body2.fontSize,
             fontWeight: 600
@@ -131,7 +129,7 @@ const VendorEmailChange = ({vendorInfo}) => {
         variant="contained"
         type="submit"
         color="primary"
-        sx={{ mt: 3, width: { xs: '100%', sm: '30%' } }}
+        sx={{ mt: 3, width: '30%', }}
       >
         UPDATE
       </Button>

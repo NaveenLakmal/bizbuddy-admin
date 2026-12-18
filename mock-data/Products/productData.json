@@ -11,6 +11,7 @@
       "generalInformation": {
         "brand": "Electronic Store",
         "category": "Automotive",
+        "productType": "Physical",
         "productUnit": "pc",
         "currentStock": 80,
         "productSKU": "GNR5QQ"

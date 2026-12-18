@@ -72,15 +72,15 @@ function CustomerReviewFilter() {
 
   return (
     <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
-      <Grid container spacing={1.5} alignItems="center" justifyContent="space-between" sx={{ marginBottom: 1.5 }}>
-        <Grid item xs={12} sm="auto">
+      <Grid container alignItems="center" justifyContent="space-between" sx={{ marginBottom: 1.5 }}>
+        <Grid item>
           <Typography variant="h6" color="textPrimary">
             Review Table (0) {/* You can dynamically update this number */}
           </Typography>
         </Grid>
 
         {/* Search Field */}
-        <Grid item xs={12} sm="auto" sx={{ display: 'flex', alignItems: 'center' }}>
+        <Grid item sx={{ display: 'flex', alignItems: 'center' }}>
           <MSearchField
             value={searchTerm}
             onChange={handleSearchChange}
@@ -142,16 +142,17 @@ function CustomerReviewFilter() {
         </Grid>
 
         {/* Buttons at the bottom-right corner */}
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 2, mt: 2 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
           {/* Filter Button */}
           <Button
             variant="contained"
             color="primary"
             sx={{
-              width: { xs: '100%', sm: 'fit-content' },
+              width: 'fit-content',
               minWidth: '100px',
               fontWeight: theme.typography.button.fontWeight,
               fontSize: theme.typography.button.fontSize,
+              marginRight: 2, // Spacing between buttons
             }}
             onClick={handleReset}
           >
@@ -162,7 +163,7 @@ function CustomerReviewFilter() {
           <Button
             variant="outlined"
             sx={{
-              width: { xs: '100%', sm: 'fit-content' },
+              width: 'fit-content',
               minWidth: '100px',
               fontWeight: theme.typography.button.fontWeight,
               fontSize: theme.typography.button.fontSize,

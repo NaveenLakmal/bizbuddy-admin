@@ -95,7 +95,7 @@ const PrivacyPolicySectionManager = ({
                 <Card
                     elevation={0}
                     sx={{
-                        p: { xs: 2.5, sm: 4 },
+                        p: 4,
                         textAlign: "center",
                         borderRadius: "14px",
                         border: "2px dashed #E2E8F0",
@@ -150,7 +150,7 @@ const PrivacyPolicySectionManager = ({
                                 <AccordionSummary
                                     expandIcon={<ExpandMore />}
                                     sx={{
-                                        px: { xs: 1.5, sm: 2 },
+                                        px: 2,
                                         py: 1,
                                         bgcolor: isExpanded ? alpha(primaryColor, 0.04) : "#FFFFFF",
                                         "&:hover": { bgcolor: alpha(primaryColor, 0.06) },
@@ -162,12 +162,11 @@ const PrivacyPolicySectionManager = ({
                                             alignItems: "center",
                                             justifyContent: "space-between",
                                             width: "100%",
-                                            minWidth: 0,
                                             pr: 1,
                                         }}
                                         onClick={(e) => e.stopPropagation()}
                                     >
-                                        <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1, sm: 1.5 }, flex: 1, minWidth: 0, mr: { xs: 1, sm: 2 } }}>
+                                        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flex: 1, mr: 2 }}>
                                             <Typography
                                                 variant="caption"
                                                 sx={{
@@ -227,7 +226,7 @@ const PrivacyPolicySectionManager = ({
                                     </Box>
                                 </AccordionSummary>
 
-                                <AccordionDetails sx={{ p: { xs: 1.5, sm: 2.5 }, bgcolor: "#FAFAFA", borderTop: "1px solid #F1F5F9" }}>
+                                <AccordionDetails sx={{ p: 2.5, bgcolor: "#FAFAFA", borderTop: "1px solid #F1F5F9" }}>
                                     {/* Topic Description */}
                                     <Box sx={{ mb: 2.5 }}>
                                         <Typography variant="caption" sx={{ fontWeight: 600, color: "#475569", mb: 0.5, display: "block" }}>
@@ -256,7 +255,7 @@ const PrivacyPolicySectionManager = ({
                                     {/* Subtopics Section */}
                                     <Divider sx={{ my: 2 }} />
 
-                                    <Box sx={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 1, mb: 1.5 }}>
+                                    <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1.5 }}>
                                         <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#334155" }}>
                                             Subtopics & Specific Clauses ({subtopics.length})
                                         </Typography>
@@ -307,9 +306,9 @@ const PrivacyPolicySectionManager = ({
                                                         borderRadius: 2,
                                                     }}
                                                 >
-                                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1, minWidth: 0 }}>
-                                                        <SubdirectoryArrowRight sx={{ color: primaryColor, fontSize: 18, flexShrink: 0 }} />
-                                                        <Typography variant="caption" sx={{ color: "#94A3B8", fontWeight: 700, flexShrink: 0 }}>
+                                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
+                                                        <SubdirectoryArrowRight sx={{ color: primaryColor, fontSize: 18 }} />
+                                                        <Typography variant="caption" sx={{ color: "#94A3B8", fontWeight: 700 }}>
                                                             {topicIdx + 1}.{subIdx + 1}
                                                         </Typography>
                                                         <TextField
@@ -321,7 +320,6 @@ const PrivacyPolicySectionManager = ({
                                                                 handleSubtopicChange(topic.id, sub.id, "title", e.target.value)
                                                             }
                                                             sx={{
-                                                                minWidth: 0,
                                                                 "& .MuiOutlinedInput-root": {
                                                                     borderRadius: 1,
                                                                     fontSize: "0.85rem",

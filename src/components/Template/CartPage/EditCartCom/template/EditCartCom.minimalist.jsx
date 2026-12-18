@@ -112,10 +112,10 @@ const EditCartComMinimalist = ({
               borderRadius: "24px",
               border: "1px solid rgba(226, 218, 208, 0.6)",
               bgcolor: "#FFFFFF",
-              overflowX: "auto",
+              overflow: "hidden",
             }}
           >
-            <Table sx={{ minWidth: 520 }}>
+            <Table>
               <TableHead sx={{ bgcolor: "#F5EDE4" }}>
                 <TableRow>
                   <TableCell padding="checkbox">
@@ -185,7 +185,7 @@ const EditCartComMinimalist = ({
               borderRadius: "24px",
               bgcolor: "#FFFFFF",
               border: "1px solid rgba(226, 218, 208, 0.6)",
-              p: { xs: 2, sm: 3 },
+              p: 3,
             }}
           >
             <Typography variant="h6" sx={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, mb: 2 }}>

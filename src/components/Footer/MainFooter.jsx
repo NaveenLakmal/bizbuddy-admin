@@ -13,14 +13,10 @@ const MainFooter = () => {
         }}>
             <Box sx={{
                 display: 'flex',
-                flexDirection: { xs: 'column', sm: 'row' },
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                gap: { xs: 1, sm: 2 },
                 maxWidth: '1200px',
-                margin: '0 auto',
-                px: { xs: 2, md: 0 },
-                textAlign: { xs: 'center', sm: 'left' }
+                margin: '0 auto'
             }}>
                 <Typography variant="body2">
                     © {new Date().getFullYear()} Biz-Buddy. All Rights Reserved.

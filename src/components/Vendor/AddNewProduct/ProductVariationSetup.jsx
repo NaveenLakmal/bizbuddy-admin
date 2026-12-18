@@ -34,7 +34,6 @@ function ProductVariationSetup({
                                  setVariationStock,
                                  productDetails,
                                  id,
-                                 masterLayout = false,
                                }) {
   const theme = useTheme();
   const renderCount = useRef(0);
@@ -50,7 +49,7 @@ function ProductVariationSetup({
   } = useFormContext();
   const [selectedValues, setSelectedValues] = useState([]);
   const [chipValues, setChipValues] = useState({});
-  const [, setTableData] = useState([]);
+  const [tableData, setTableData] = useState([]);
   const [selectedImages, setSelectedImages] = useState({});
   const [options, setOptions] = useState([]);
   const [attributeNameMap, setAttributeNameMap] = useState({});
@@ -457,17 +456,69 @@ function ProductVariationSetup({
               display: "flex",
               justifyContent: "center",
               alignItems: "center",
-              height: masterLayout ? 140 : "100vh",
+              height: "100vh",
             }}
         >
-          <CircularProgress size={masterLayout ? 24 : 40}/>
+          <CircularProgress/>
         </Box>
     );
   }
 
-  const variationFields = (
-    <>
-      <Grid container spacing={2} sx={{marginBottom: 2}}>
+  return (
+      <Box
+          sx={{
+            backgroundColor: "white",
+            border: `1px solid ${theme.palette.primary.main}`, // Keeps original styling
+            boxShadow: 1,
+            borderRadius: 2,
+            padding: 2,
+          }}
+      >
+        <Grid
+            container
+            item
+            xs={12}
+            sx={{alignItems: "center", marginBottom: 2}}
+        >
+          <Grid item xs={3}>
+            <Typography variant="h6" color="textPrimary">
+              Product Variation Setup
+            </Typography>
+          </Grid>
+          {id != null && (
+              <Grid item xs={3}>
+                <Controller
+                    name="variationedit"
+                    control={control}
+                    defaultValue={false}
+                    render={({field}) => (
+                        <FormControlLabel
+                            label=""
+                            control={
+                              <Switch
+                                  {...field}
+                                  checked={field.value}
+                                  onChange={(e) => {
+                                    field.onChange(e.target.checked);
+                                  }}
+                              />
+                            }
+                        />
+                    )}
+                />
+              </Grid>
+          )}
+        </Grid>
+
+        <Box
+            sx={{
+              opacity: (!id && !variationEdit) || (id && variationEdit) ? 1 : 0.5,
+              pointerEvents:
+                  (!id && !variationEdit) || (id && variationEdit) ? "auto" : "none",
+            }}
+        >
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Grid container spacing={2} sx={{marginBottom: 2}}>
               {/* Select Attributes */}
               <Grid item xs={12}>
                 <Controller
@@ -529,8 +580,8 @@ function ProductVariationSetup({
             {selectedValues.length > 0 &&
                 Object.values(chipValues).some((chips) => chips.length > 0) &&
                 fields.length > 0 && (
-                    <TableContainer sx={{ overflowX: "auto" }}>
-                      <Table sx={{ minWidth: 720 }}>
+                    <TableContainer>
+                      <Table>
                         <TableHead>
                           <TableRow>
                             <TableCell>SL</TableCell>
@@ -679,99 +730,6 @@ function ProductVariationSetup({
                       )}
                     </TableContainer>
                 )}
-    </>
-  );
-
-  if (masterLayout) {
-    return (
-      <Box>
-        {id != null && (
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1, mb: 1.5, px: 1.5, py: 0.75, borderRadius: 1.5, bgcolor: "#F8FAFC", border: "1px solid #E2E8F0" }}>
-            <Typography variant="body2" fontWeight={600} color="#334155">
-              Enable Variation Editing
-            </Typography>
-            <Controller
-              name="variationedit"
-              control={control}
-              defaultValue={false}
-              render={({ field }) => (
-                <Switch
-                  {...field}
-                  size="small"
-                  checked={Boolean(field.value)}
-                  onChange={(e) => field.onChange(e.target.checked)}
-                />
-              )}
-            />
-          </Box>
-        )}
-        <Box
-          sx={{
-            opacity: (!id && !variationEdit) || (id && variationEdit) ? 1 : 0.5,
-            pointerEvents: (!id && !variationEdit) || (id && variationEdit) ? "auto" : "none",
-          }}
-        >
-          {variationFields}
-        </Box>
-      </Box>
-    );
-  }
-
-  return (
-      <Box
-          sx={{
-            backgroundColor: "white",
-            border: `1px solid ${theme.palette.primary.main}`, // Keeps original styling
-            boxShadow: 1,
-            borderRadius: 2,
-            padding: 2,
-          }}
-      >
-        <Grid
-            container
-            item
-            xs={12}
-            sx={{alignItems: "center", marginBottom: 2}}
-        >
-          <Grid item xs={id != null ? 9 : 12} sm={6} md={3} sx={{ pr: { xs: 1, md: 0 } }}>
-            <Typography variant="h6" color="textPrimary">
-              Product Variation Setup
-            </Typography>
-          </Grid>
-          {id != null && (
-              <Grid item xs={3} sm={6} md={3}>
-                <Controller
-                    name="variationedit"
-                    control={control}
-                    defaultValue={false}
-                    render={({field}) => (
-                        <FormControlLabel
-                            label=""
-                            control={
-                              <Switch
-                                  {...field}
-                                  checked={field.value}
-                                  onChange={(e) => {
-                                    field.onChange(e.target.checked);
-                                  }}
-                              />
-                            }
-                        />
-                    )}
-                />
-              </Grid>
-          )}
-        </Grid>
-
-        <Box
-            sx={{
-              opacity: (!id && !variationEdit) || (id && variationEdit) ? 1 : 0.5,
-              pointerEvents:
-                  (!id && !variationEdit) || (id && variationEdit) ? "auto" : "none",
-            }}
-        >
-          <form onSubmit={handleSubmit(onSubmit)}>
-            {variationFields}
           </form>
         </Box>
       </Box>
@@ -784,7 +742,6 @@ ProductVariationSetup.propTypes = {
   setVariationStock: PropTypes.func.isRequired,
   productDetails: PropTypes.object,
   variationEdit: PropTypes.bool,
-  masterLayout: PropTypes.bool,
   id: PropTypes.any,
 };
 

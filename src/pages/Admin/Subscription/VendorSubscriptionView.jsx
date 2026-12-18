@@ -176,8 +176,8 @@ function VendorSubscriptionView() {
         </Typography>
       </Box>
 
-      <Grid container spacing={2} sx={{ height: "100%" }}>
-        <Grid item xs={12} md={4} sx={{ display: "flex", flexDirection: "column" }}>
+      <Grid container spacing={2} style={{ height: "100%" }}>
+        <Grid item xs={4} style={{ display: "flex", flexDirection: "column" }}>
           <SubscriptionDetails
             id={String(subscription.id)}
             name={subscription?.subscription_name}
@@ -185,9 +185,10 @@ function VendorSubscriptionView() {
             setupPrice={subscription?.setup_price}
             duration={subscription?.subscription_days}
             features={{
-              ...Object.fromEntries((subscription?.plan_features ?? [])
-                .filter(row => ['product_limit', 'banner_limit'].includes(row.feature.feature_key))
-                .map(row => [row.feature.name, row.value_integer])),
+              product_count: subscription?.product_count,
+              feature_product_count: subscription?.feature_product_count,
+              new_product_count: subscription?.new_product_count,
+              banner_count: subscription?.banner_count,
               is_quotation_enabled: subscription?.is_quotation_enabled,
               is_store_enabled: subscription?.is_store_enabled,
               is_verified_badge_enabled:
@@ -196,7 +197,7 @@ function VendorSubscriptionView() {
           />
         </Grid>
 
-        <Grid item xs={12} md={4} sx={{ display: "flex", flexDirection: "column" }}>
+        <Grid item xs={4} style={{ display: "flex", flexDirection: "column" }}>
           <VendorDetails
             id={vendor?.id}
             name={`${vendor?.f_name} ${vendor?.l_name}`}
@@ -206,7 +207,7 @@ function VendorSubscriptionView() {
           />
         </Grid>
 
-        <Grid item xs={12} md={4} sx={{ display: "flex", flexDirection: "column" }}>
+        <Grid item xs={4} style={{ display: "flex", flexDirection: "column" }}>
           <ShopDetails
             id={shop?.id}
             name={shop?.name}
@@ -238,12 +239,11 @@ function VendorSubscriptionView() {
           <Grid
             item
             xs={12}
-            sx={{
+            style={{
               display: "flex",
-              flexDirection: { xs: "column", sm: "row" },
               justifyContent: "flex-end",
-              gap: { xs: 1.5, md: "2px" },
-              mt: { xs: 2, md: "2px" },
+              gap: 2,
+              marginTop: 2,
             }}
           >
             <Button
@@ -252,7 +252,6 @@ function VendorSubscriptionView() {
               onClick={handleApprove}
               disabled={approveLoading}
               startIcon={approveLoading ? <CircularProgress size={20} /> : null}
-              sx={{ width: { xs: "100%", sm: "auto" } }}
             >
               Approve
             </Button>
@@ -262,7 +261,6 @@ function VendorSubscriptionView() {
               onClick={handleReject}
               disabled={rejectLoading}
               startIcon={rejectLoading ? <CircularProgress size={20} /> : null}
-              sx={{ width: { xs: "100%", sm: "auto" } }}
             >
               Reject
             </Button>

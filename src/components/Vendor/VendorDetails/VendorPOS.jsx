@@ -20,12 +20,11 @@ const VendorPOS = () => {
   return (
     <Box
       sx={{
-        p: { xs: 2, sm: 3 },
+        p: 3,
         border: "1px solid #e0e0e0",
         borderRadius: "8px",
         backgroundColor: "#fff",
         width: "100%",
-        boxSizing: "border-box",
       }}
     >
       <Typography variant="h6" fontWeight="bold" mb={2}>
@@ -62,7 +61,7 @@ const VendorPOS = () => {
         color="primary"
         onClick={handleSave}
         fullWidth
-        sx={{ mt: 2, width: { xs: '100%', sm: '30%' } }}
+        sx={{ mt: 2, width: '30%', }}
       >
         SAVE
       </Button>

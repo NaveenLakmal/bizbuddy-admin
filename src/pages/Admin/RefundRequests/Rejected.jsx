@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Box, CircularProgress, Stack, Typography, alpha, useTheme } from '@mui/material';
+import { Container, Box, Typography, Grid, CircularProgress } from '@mui/material';
 import { History } from '@mui/icons-material';
 import RefundRequestsTable from '../../../components/RefundRequests/RefundRequestsTable.jsx';
 import { apiPost } from '../../../api/apiManager.js';
@@ -9,11 +9,7 @@ import { showAlterToast } from '../../../utils/swalHelper.js';
 function RejectedRefundRequests() {
   const [refundRequests, setRefundRequests] = useState({ data: [] });
   const [isLoadingUserId, setIsLoadingUserId] = useState(true);
-  const theme = useTheme();
   const [searchTerm, setSearchTerm] = useState('');
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
-  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [error, setError] = useState(null);
@@ -34,8 +30,8 @@ function RejectedRefundRequests() {
           requestBody: {
             vendor_id: userId,
             status: "REJECTED",
-            page,
-            limit,
+            page: 1,
+            limit: 10,
             name: searchTerm,
           },
         });
@@ -44,7 +40,6 @@ function RejectedRefundRequests() {
           const { data } = response.data;
           console.log('Fetched Refund Requests:', data);
           setRefundRequests(data);
-          setTotalPages(data?.totalPages || 1);
         } else {
           console.error('Unexpected response status:', response.status);
         }
@@ -58,7 +53,7 @@ function RejectedRefundRequests() {
     if (userId !== null) {
       fetchRejectedRefundRequests();
     }
-  }, [userId, searchTerm, page, limit]);
+  }, [userId, searchTerm]);
 
   // Map the refund requests to the required format
   const formattedRefundRequests = refundRequests.data.map((request) => {
@@ -114,7 +109,7 @@ function RejectedRefundRequests() {
 
   if (isLoadingUserId) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
         <CircularProgress />
       </Box>
     );
@@ -122,72 +117,32 @@ function RejectedRefundRequests() {
 
   if (error) {
     return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 'calc(100vh - 64px)', p: { xs: 2, sm: 3 } }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
         <Typography color="error">{error}</Typography>
       </Box>
     );
   }
 
   return (
-    <Box
-      sx={{
-        p: { xs: 2, sm: 3 },
-        minHeight: 'calc(100vh - 64px)',
-        bgcolor: '#F8FAFC',
-      }}
-    >
-      <Stack spacing={2.5}>
-        {/* Page Header */}
-        <Stack direction="row" spacing={1.75} alignItems="center">
-          <Box
-            sx={{
-              width: 44,
-              height: 44,
-              borderRadius: 2.5,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              bgcolor: alpha(theme.palette.primary.main, 0.12),
-              border: '1px solid',
-              borderColor: alpha(theme.palette.primary.main, 0.24),
-              color: 'primary.dark',
-              flexShrink: 0,
-            }}
-          >
-            <History sx={{ fontSize: 22 }} />
-          </Box>
-          <Typography
-            variant="h5"
-            sx={{
-              fontWeight: 700,
-              color: '#0F172A',
-              letterSpacing: '-0.02em',
-              lineHeight: 1.25,
-            }}
-          >
-            Rejected Refund Requests
-          </Typography>
-        </Stack>
-
-        {/* Refund Requests Card */}
+    <Container sx={{ minWidth: '100%', minHeight: '100%', paddingY: 2, paddingX: { xs: 2 } }}>
+      {/* Top Section with Icon and Title */}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, marginBottom: 2 }}>
+        <History sx={{ fontSize: 30 }} />
+        <Typography variant="h5" color="textPrimary">
+          Rejected Refund Requests
+        </Typography>
+      </Box>
+      <Grid item xs={12}>
         <RefundRequestsTable
           refunds={formattedRefundRequests}
           searchTerm={searchTerm}
-          setSearchTerm={(value) => {
-            setPage(1);
-            setSearchTerm(value);
-          }}
+          setSearchTerm={setSearchTerm}
           loading={loading}
           onExport={handleExport}
           isExporting={isExporting}
-          page={page}
-          setPage={setPage}
-          totalPages={totalPages}
-          limit={limit}
-          setLimit={setLimit}
         />
-      </Stack>
-    </Box>
+      </Grid>
+    </Container>
   );
 }
 

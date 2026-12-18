@@ -71,14 +71,14 @@ const DomainConfiguration = () => {
                 </Grid>
             </Grid>
                 <Card elevation={2}>
-                    <CardContent sx={{p: {xs: 2, sm: 4}}}>
-                        <Typography variant="h5" component="h2" sx={{mb: {xs: 2.5, sm: 4}, textAlign: 'center', fontWeight: 500}}>
+                    <CardContent sx={{p: 4}}>
+                        <Typography variant="h5" component="h2" sx={{mb: 4, textAlign: 'center', fontWeight: 500}}>
                             Custom Domain Setup
                         </Typography>
-                        <Box sx={{backgroundColor: '#f2f2f2', px: {xs: 2, sm: 3}, pt: 2, borderRadius: 2}}>
+                        <Box sx={{backgroundColor: '#f2f2f2', px: 3, pt: 2, borderRadius: 2}}>
 
-                            <Box sx={{mb: 4, display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap'}}>
-                                <Box sx={{display: 'flex', flexWrap: 'wrap', whiteSpace: {xs: 'normal', sm: 'nowrap'}, minWidth: '140px'}}>
+                            <Box sx={{mb: 4, display: 'flex', alignItems: 'center', gap: 2}}>
+                                <Box sx={{display: 'flex', whiteSpace: 'nowrap', minWidth: '140px'}}>
                                     <Typography variant="body1" sx={{fontWeight: 500}}>
                                         Server IP Address
                                     </Typography>
@@ -117,7 +117,7 @@ const DomainConfiguration = () => {
                                     </ListItem>
                                 </List>
 
-                                <Box sx={{ml: {xs: 1.5, sm: 4}, mb: 2}}>
+                                <Box sx={{ml: 4, mb: 2}}>
                                     <Typography variant="body2" sx={{mb: 1}}>
                                         • <strong>Hostname/Name:</strong> This is where you specify the domain or
                                         subdomain.
@@ -150,7 +150,7 @@ const DomainConfiguration = () => {
                             Connect Your Domain
                         </Typography>
 
-                        <Box sx={{display: 'flex', flexDirection: {xs: 'column', sm: 'row'}, gap: {xs: 2, sm: 4}, mb: 2}}>
+                        <Box sx={{display: 'flex', gap: 4, mb: 2}}>
                             <TextField
                                 placeholder="https://"
                                 value={domain}
@@ -165,7 +165,6 @@ const DomainConfiguration = () => {
                                 variant="contained"
                                 onClick={handleValidate}
                                 sx={{
-                                    width: {xs: '100%', sm: 'auto'},
                                     minWidth: '140px',
                                     height: '56px',
                                     textTransform: 'none'
@@ -182,8 +181,7 @@ const DomainConfiguration = () => {
                                     icon={<CheckCircle/>}
                                     severity="success"
                                     sx={{
-                                        width: {xs: '100%', sm: '400px'},
-                                        maxWidth: '100%',
+                                        width: '400px',
                                         backgroundColor: '#f0fff1ff',
                                         color: '#d32f2f',
                                         textAlign: 'center',
@@ -211,8 +209,7 @@ const DomainConfiguration = () => {
                                 <Alert
                                     severity="error"
                                     sx={{
-                                        width: {xs: '100%', sm: '400px'},
-                                        maxWidth: '100%',
+                                        width: '400px',
                                         backgroundColor: '#fff0f0',
                                         color: '#d32f2f',
                                         textAlign: 'center',

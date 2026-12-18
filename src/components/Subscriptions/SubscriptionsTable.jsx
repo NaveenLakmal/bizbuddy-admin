@@ -161,7 +161,7 @@ function SubscriptionsTable({ onEdit, refreshKey }) {
       </Grid>
       <Box sx={{ marginTop: 2 }}>
         <Box sx={{ overflowX: "auto", borderRadius: 1 }}>
-          <table style={{ width: "100%", minWidth: "900px", borderCollapse: "collapse" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead style={{ backgroundColor: theme.palette.action.hover }}>
               <tr>
                 <th
@@ -344,7 +344,7 @@ function SubscriptionsTable({ onEdit, refreshKey }) {
                         fontSize: theme.typography.body2.fontSize,
                       }}
                     >
-                      {pkg.features?.find(feature => feature.key === 'product_limit')?.value ?? 0}
+                      {pkg.product_count}
                     </td>
                     <td
                       style={{
@@ -353,7 +353,7 @@ function SubscriptionsTable({ onEdit, refreshKey }) {
                         fontSize: theme.typography.body2.fontSize,
                       }}
                     >
-                      {pkg.features?.find(feature => feature.key === 'banner_limit')?.value ?? 0}
+                      {pkg.banner_count}
                     </td>
                     <td style={{ padding: "12px 16px", textAlign: "center" }}>
                       <Switch
@@ -400,7 +400,6 @@ function SubscriptionsTable({ onEdit, refreshKey }) {
             marginTop: 2,
             display: "flex",
             justifyContent: "center",
-            "& .MuiPagination-ul": { flexWrap: "wrap", justifyContent: "center" },
             "&:focus": { outline: "none" },
           }}
         />

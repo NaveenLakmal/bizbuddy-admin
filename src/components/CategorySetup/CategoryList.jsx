@@ -116,24 +116,14 @@ function CategoryList({ categories, page, setPage, totalPages }) {
   return (
     <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
       {/* Header Section */}
-      <Grid container spacing={1.5} alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
-        <Grid item xs={12} sm="auto">
+      <Grid container alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
+        <Grid item>
           <Typography variant="h6" color="textPrimary">
             Category List
           </Typography>
         </Grid>
 
-        <Grid
-          item
-          xs={12}
-          sm="auto"
-          sx={{
-            display: 'flex',
-            flexDirection: { xs: 'column', sm: 'row' },
-            alignItems: { xs: 'stretch', sm: 'center' },
-            gap: { xs: 1.5, sm: 0 },
-          }}
-        >
+        <Grid item sx={{ display: 'flex', alignItems: 'center' }}>
           <MSearchField
             value={searchTerm}
             onChange={handleSearchChange}
@@ -148,13 +138,13 @@ function CategoryList({ categories, page, setPage, totalPages }) {
               prefixIcon={DownloadIcon}
               onClick={handleExport}
               sx={{
-                marginLeft: { xs: 0, sm: 2 },
+                marginLeft: 2,
                 paddingRight: 2,
                 display: 'flex',
                 height: '36px',
                 alignItems: 'center',
                 justifyContent: 'center',
-                width: { xs: '100%', sm: '130px' },
+                width: '130px',
                 fontWeight: theme.typography.button.fontWeight,
                 fontSize: theme.typography.button.fontSize,
               }}
@@ -165,7 +155,7 @@ function CategoryList({ categories, page, setPage, totalPages }) {
       {/* Table Section */}
       <Box sx={{ marginTop: 2 }}>
         <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-          <table style={{ width: '100%', minWidth: 650, borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead style={{ backgroundColor: '#f4f4f4' }}>
               <tr>
                 <th style={{ padding: '10px', width: '7%', textAlign: 'center', fontWeight: 'bold', fontSize: theme.typography.body2.fontSize }}>
@@ -265,19 +255,19 @@ function CategoryList({ categories, page, setPage, totalPages }) {
               )}
             </tbody>
           </table>
-        </Box>
 
-        {/* Pagination Section */}
-        {filteredOrders.length > 0 && (
-          <Pagination
-            count={totalPages}
-            page={page}
-            onChange={(_, newPage) => setPage(newPage)}
-            color="primary"
-            size="large"
-            sx={{ marginTop: 2, display: 'flex', justifyContent: 'center', '& .MuiPagination-ul': { flexWrap: 'wrap', justifyContent: 'center' } }}
-          />
-        )}
+          {/* Pagination Section */}
+          {filteredOrders.length > 0 && (
+            <Pagination
+              count={totalPages}
+              page={page}
+              onChange={(_, newPage) => setPage(newPage)}
+              color="primary"
+              size="large"
+              sx={{ marginTop: 2, display: 'flex', justifyContent: 'center' }}
+            />
+          )}
+        </Box>
       </Box>
     </Box>
   );

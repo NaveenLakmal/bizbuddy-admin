@@ -382,7 +382,7 @@ const EditLoginComMinimalist = ({
       sx={{
         position: "relative",
         overflow: "hidden",
-        borderRadius: { xs: "16px", sm: "32px" },
+        borderRadius: "32px",
         border: "1px solid rgba(226, 218, 208, 0.55)",
         boxShadow: "0 25px 60px -15px rgba(42, 33, 27, 0.12)",
         bgcolor: "#FAF7F2",
@@ -465,7 +465,7 @@ const EditLoginComMinimalist = ({
             xs={12}
             md={6}
             sx={{
-              p: { xs: 2.5, sm: 5, md: 6 },
+              p: { xs: 3.5, sm: 5, md: 6 },
               display: "flex",
               flexDirection: "column",
               justifyContent: "center",
@@ -537,8 +537,6 @@ const EditLoginComMinimalist = ({
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
-                    flexWrap: "wrap",
-                    gap: 1,
                     mb: 2.5,
                   }}
                 >

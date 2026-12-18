@@ -209,29 +209,19 @@ function BannerSetupTable({
         editingBanner={editingBanner}
         category={selectedCategory}
       />
-      <Grid container spacing={1.5} alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
+      <Grid container alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
         {/* Label Section */}
-        <Grid item xs={12} sm="auto">
+        <Grid item>
           <Typography variant="h6" color="textPrimary">
             Banner Table
           </Typography>
         </Grid>
 
         {/* Dropdown and Button Section */}
-        <Grid
-          item
-          xs={12}
-          sm="auto"
-          sx={{
-            display: 'flex',
-            flexDirection: { xs: 'column', sm: 'row' },
-            alignItems: { xs: 'stretch', sm: 'center' },
-            gap: { xs: 1.5, sm: 0 },
-          }}
-        >
+        <Grid item sx={{ display: 'flex', alignItems: 'center' }}>
           {/* Dropdown */}
           {isCategory && (
-            <Box sx={{ width: { xs: '100%', sm: '240px' }, marginRight: { xs: 0, sm: 2 } }}>
+            <Box sx={{ width: '240px', marginRight: 2 }}>
               <MSearchableDropdown
                 control={control}
                 name="category"
@@ -259,7 +249,7 @@ function BannerSetupTable({
               height: '36px',
               alignItems: 'center',
               justifyContent: 'center',
-              width: { xs: '100%', sm: '120px' },
+              width: '120px',
               fontWeight: theme.typography.button.fontWeight,
               fontSize: theme.typography.button.fontSize,
             }}
@@ -271,7 +261,7 @@ function BannerSetupTable({
 
       <Box sx={{ marginTop: 2 }}>
         <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-          <table style={{ width: '100%', minWidth: 620, borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead style={{ backgroundColor: '#f4f4f4' }}>
               <tr>
                 <th style={{ padding: '12px 16px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>SL</th>
@@ -340,20 +330,19 @@ function BannerSetupTable({
               )}
             </tbody>
           </table>
+          {bannerList.length > 0 && (
+            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
+              <Pagination
+                count={totalPages}
+                page={currentPage}
+                onChange={onPageChange}
+                color="primary"
+                showFirstButton
+                showLastButton
+              />
+            </Box>
+          )}
         </Box>
-        {bannerList.length > 0 && (
-          <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
-            <Pagination
-              count={totalPages}
-              page={currentPage}
-              onChange={onPageChange}
-              color="primary"
-              showFirstButton
-              showLastButton
-              sx={{ '& .MuiPagination-ul': { flexWrap: 'wrap', justifyContent: 'center' } }}
-            />
-          </Box>
-        )}
       </Box>
     </Box>
   );

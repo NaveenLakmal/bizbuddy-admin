@@ -41,7 +41,7 @@ const EditableHeaderDefault = ({ tempData, selectedColorPalette }) => {
     switch (element.type) {
       case "logo":
         return (
-          <Box key="logo" sx={{ display: "flex", alignItems: "center", mr: { xs: 0, sm: 2 }, minWidth: 0 }}>
+          <Box key="logo" sx={{ display: "flex", alignItems: "center", mr: 2 }}>
             <img
               src={tempData?.logo?.preview || "/Logo2.png"}
               alt="Logo"
@@ -66,11 +66,9 @@ const EditableHeaderDefault = ({ tempData, selectedColorPalette }) => {
             placeholder="Search products..."
             sx={{
               flexGrow: 1,
-              maxWidth: { xs: "100%", sm: 400 },
-              mr: { xs: 0, sm: 2 },
+              maxWidth: { xs: 250, sm: 400 },
+              mr: 2,
               width: "100%",
-              order: { xs: 3, sm: 0 },
-              flexBasis: { xs: "100%", sm: "auto" },
               "& .MuiOutlinedInput-root.Mui-focused fieldset": {
                 borderColor: primaryColor,
               },
@@ -135,9 +133,6 @@ const EditableHeaderDefault = ({ tempData, selectedColorPalette }) => {
             width: "100%",
             maxWidth: "100%",
             px: { xs: 2, sm: 3 },
-            py: { xs: 1, sm: 0 },
-            gap: { xs: 1, sm: 0 },
-            flexWrap: { xs: "wrap", sm: "nowrap" },
             justifyContent: "space-between",
           }}
         >
@@ -154,8 +149,6 @@ const EditableHeaderDefault = ({ tempData, selectedColorPalette }) => {
               px: { xs: 2, sm: 3 },
               py: 2,
               display: "flex",
-              flexWrap: "wrap",
-              gap: { xs: 1.5, sm: 2 },
               justifyContent: "space-between",
               alignItems: "center",
               minHeight: "56px",
@@ -183,7 +176,7 @@ const EditableHeaderDefault = ({ tempData, selectedColorPalette }) => {
                 {allCategoriesText}
               </Button>
             )}
-            <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: { xs: 1, sm: 3 } }}>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 3 }}>
               {(tempData?.navItems || [])
                 .filter((item) => item.visible)
                 .map((item) => (

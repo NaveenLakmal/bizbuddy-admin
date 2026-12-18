@@ -155,10 +155,17 @@ const EditLoginCom = forwardRef(
             }
         };
 
-        const [, setIsChanged] = useState(false);
+        const [isChanged, setIsChanged] = useState(false);
 
         useImperativeHandle(ref, () => ({
             getContent: async () => {
+                if (!isChanged) {
+                    return {
+                        isSuccess: true,
+                        message: "No changes to save. in Login page",
+                        name: "Login page",
+                    };
+                }
                 let logoUrl = centralLogoName || logoImage?.name || null;
                 let heroUrl = heroImage?.name || null;
                 if (heroImage?.file instanceof File) {

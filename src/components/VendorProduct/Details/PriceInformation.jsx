@@ -35,9 +35,9 @@ function PriceInformation({product}) {
         <strong>Price Information</strong>
       </Typography>
 
-      {/* Reseller's Selling Price */}
+      {/* Unit Price */}
       <Typography variant="body1" sx={{ marginBottom: 1 }}>
-        <strong>Reseller&apos;s Selling Price:</strong> {formatPrice(product.unitPrice)}
+        <strong>Unit Price:</strong> {formatPrice(product.unitPrice)}
       </Typography>
 
       {/* Minimum Order Qty */}

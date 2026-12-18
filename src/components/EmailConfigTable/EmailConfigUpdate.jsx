@@ -1,186 +1,216 @@
-import { useEffect, useState } from "react";
-import {
-  Alert,
-  FormControl,
-  FormControlLabel,
-  FormHelperText,
-  InputLabel,
-  MenuItem,
-  Select,
-  Stack,
-  Switch,
-  TextField,
-} from "@mui/material";
-import ReusableDrawer from "../Drawer/ReusableDrawer";
-import { apiPost } from "../../api/apiManager";
+import {useEffect, useState} from "react";
+import PropTypes from "prop-types";
+import {Box, Button, Grid, Modal, Typography} from "@mui/material";
+import {useForm} from "react-hook-form";
+import {apiPost} from "../../api/apiManager";
+import MTextField from "../MarketTextField/MTextField";
+import {showAlterToast} from "../../utils/swalHelper.js";
 
-const EMAIL_TYPES = ["DEFAULT", "NOTIFICATION", "REGISTRATION", "OTP"];
-const FORM_ID = "email-sender-form";
+UpdateEmailConfig.propTypes = {
+  config: PropTypes.object.isRequired,
+  open: PropTypes.bool.isRequired,
+  onClose: PropTypes.func.isRequired,
+  onConfigUpdated: PropTypes.func.isRequired,
+};
 
-export default function EmailConfigUpdate({ open, config, configs, onClose, onSaved }) {
-  const [type, setType] = useState("DEFAULT");
+export default function UpdateEmailConfig({
+  config,
+  open,
+  onClose,
+  onConfigUpdated,
+}) {
+  const {
+    control,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm({
+    // resolver: yupResolver(editCategorySchema),
+    defaultValues: {
+      Email: config?.email || "",
+      priority: config?.priority || "",
+    },
+  });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [host, setHost] = useState("");
   const [port, setPort] = useState("");
-  const [fromName, setFromName] = useState("BizBuddy");
-  const [secure, setSecure] = useState(false);
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [provider, setProvider] = useState("");
+  const [priorityOptions, setPriorityOptions] = useState([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+
+  const fetchAnnouncements = async () => {
+    console.log("Fetching announcements...",config);
+    setEmail(config?.email );
+    setPassword(config?.password );
+    setHost(config?.smtp_host );
+    setPort(config?.smtp_port);
+    setProvider(config?.provider);
+   
+  };
 
   useEffect(() => {
-    if (!open) return;
-    setType(config?.type || "DEFAULT");
-    setEmail(config?.email || "");
-    setPassword("");
-    setHost(config?.smtp_host || "");
-    setPort(config?.smtp_port ? String(config.smtp_port) : "");
-    setFromName(config?.from_name || "BizBuddy");
-    setSecure(Boolean(config?.secure) || Number(config?.smtp_port) === 465);
-    setError("");
-  }, [open, config]);
+    fetchAnnouncements();
+  }, []);
 
-  const saveConfig = async (event) => {
-    event.preventDefault();
-    setError("");
-    if (!email.trim() || !host.trim() || !Number(port)) {
-      setError("Email, SMTP host, and a valid port are required.");
-      return;
-    }
-    if (!config && !password) {
-      setError("Enter an SMTP password for the new sender.");
-      return;
-    }
-
-    setSaving(true);
-    const requestBody = {
-      ...(config ? { id: config.id } : {}),
-      type,
-      email: email.trim(),
-      smtp_host: host.trim(),
-      smtp_port: Number(port),
-      from_name: fromName.trim() || "BizBuddy",
-      secure: Number(port) === 465 || secure,
-      ...(password ? { password } : {}),
-    };
+const handleUpdate = async () => {
     try {
+      const requestBody = {
+        id : config?.id,
+        email,
+        password,
+        host,
+        port: Number(port),
+        provider,
+      };
+
       const response = await apiPost({
-        path: config ? "/email-config/update" : "/email-config/create",
+        path: "/email-config/update",
         requestBody,
       });
-      await onSaved?.(response?.data?.data);
-    } catch (requestError) {
-      setError(requestError?.response?.data?.message || "Could not save this email sender.");
-    } finally {
-      setSaving(false);
+      console.log("Update Response:", response);
+        showAlterToast({
+        icon: "success",
+        title: "Email Configuration updated successfully",
+      });
+      setInitialAnnouncement(announcement);
+      setInitialDescription(description);
+    } catch (error) {
+      console.error("Error updating email configuration:", error);
+        showAlterToast({
+        icon: "error",
+        title:
+          error?.response?.data?.message || "Failed to update email configuration.",
+      });
     }
   };
 
-  const usedTypes = new Set(configs.map((item) => item.type));
-  const typeLocked = config?.type === "DEFAULT";
-
   return (
-    <ReusableDrawer
-      open={open}
-      onClose={onClose}
-      mode={config ? "edit" : "add"}
-      showModeBadge
-      size="md"
-      title={config ? `Edit ${config.type} sender` : "Add email sender"}
-      subtitle="Choose a sender for one email purpose. Missing types use DEFAULT."
-      formId={FORM_ID}
-      busy={saving}
-      error={error || null}
-      primaryAction={{ label: saving ? "Saving…" : "Save sender", type: "submit" }}
-      secondaryAction={{ label: "Cancel" }}
-    >
-      <Stack component="form" id={FORM_ID} onSubmit={saveConfig} spacing={2} noValidate>
-        <FormControl fullWidth size="small" disabled={typeLocked}>
-          <InputLabel id="email-config-type-label">Email purpose</InputLabel>
-          <Select
-            labelId="email-config-type-label"
-            label="Email purpose"
-            value={type}
-            onChange={(event) => setType(event.target.value)}
-          >
-            {EMAIL_TYPES.map((item) => (
-              <MenuItem
-                key={item}
-                value={item}
-                disabled={usedTypes.has(item) && item !== config?.type}
-              >
-                {item}{item === "DEFAULT" ? " (fallback sender)" : ""}
-              </MenuItem>
-            ))}
-          </Select>
-          <FormHelperText>
-            {typeLocked
-              ? "DEFAULT stays available as the fallback sender."
-              : "Each email purpose can have one sender configuration."}
-          </FormHelperText>
-        </FormControl>
+    <Modal open={open} onClose={onClose} aria-labelledby="edit-category-modal">
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 2,
+          backgroundColor: "white",
+          boxShadow: 1,
+          borderRadius: 2,
+          padding: 2,
+          minWidth: "60%",
+          position: "absolute",
+          top: "50%",
+          left: "50%",
+          transform: "translate(-50%, -50%)",
+        }}
+      >
+        <Typography variant="h6">Update Emaol Configuration</Typography>
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "row",
+            gap: 2,
+            justifyContent: "space-between",
+            alignItems: "flex-start",
+          }}
+        >
+          <Grid container spacing={2}>
+            <Grid item md={6}>
+              <MTextField
+                control={control}
+                name="Email"
+                label="Email"
+                placeholder="Enter Email"
+                value={email || config?.email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                }}
+                // error={!!errors.CategoryName}
+              />
+            </Grid>
 
-        <TextField
-          label="From email / SMTP username"
-          type="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          required
-          fullWidth
-          size="small"
-          autoComplete="off"
-        />
-        <TextField
-          label="SMTP password"
-          type="password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          placeholder={config ? "Leave blank to keep the saved password" : "Enter SMTP password"}
-          required={!config}
-          fullWidth
-          size="small"
-          autoComplete="new-password"
-        />
-        <TextField
-          label="SMTP host"
-          value={host}
-          onChange={(event) => setHost(event.target.value)}
-          required
-          fullWidth
-          size="small"
-          autoComplete="off"
-        />
-        <TextField
-          label="SMTP port"
-          type="number"
-          value={port}
-          onChange={(event) => setPort(event.target.value)}
-          required
-          fullWidth
-          size="small"
-          inputProps={{ min: 1, max: 65535 }}
-        />
-        <TextField
-          label="From name"
-          value={fromName}
-          onChange={(event) => setFromName(event.target.value)}
-          fullWidth
-          size="small"
-        />
-        <FormControlLabel
-          control={
-            <Switch
-              checked={Number(port) === 465 || secure}
-              disabled={Number(port) === 465}
-              onChange={(event) => setSecure(event.target.checked)}
-            />
-          }
-          label="Use SSL/TLS"
-        />
-        <Alert severity="info">
-          Port 465 enables SSL automatically. Sender changes apply to the next email without restarting the API.
-        </Alert>
-      </Stack>
-    </ReusableDrawer>
+            <Grid item md={6}>
+              <MTextField
+                name="password"
+                control={control}
+                label="Password"
+                placeholder="Enter your password"
+                value={password ||config?.password}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                }}
+              />
+            </Grid>
+            <Grid item md={6}>
+              <MTextField
+                control={control}
+                name="Host"
+                label="Host"
+                placeholder="Enter Host"
+                value={host || config?.smtp_host}
+                onChange={(event) => {
+                  setHost(event.target.value);
+                }}
+              />
+            </Grid>
+
+            <Grid item md={6}>
+              <MTextField
+                control={control}
+                name="Port"
+                label="Port"
+                placeholder="Enter Port"
+                value={port || config?.smtp_port}
+                type="number" // Ensure this is a number input
+                onChange={(event) => {
+                  setPort(event.target.value);
+                }}
+              />
+            </Grid>
+
+            <Grid item xs={12} sm={6} md={6}>
+              <MTextField
+                control={control}
+                name="Provider"
+                label="Provider"
+                placeholder="Enter Provider"
+                value={provider || config?.provider}
+                onChange={(event) => {
+                  setProvider(event.target.value);
+                }}
+              />
+            </Grid>
+          </Grid>
+        </Box>
+
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "row",
+            justifyContent: "flex-end",
+            gap: 1,
+            marginTop: 1,
+            marginRight: 1,
+          }}
+        >
+          <Button
+            sx={{ width: "100px", textTransform: "none" }}
+            variant="outlined"
+            onClick={onClose}
+            disabled={isSubmitting}
+          >
+            Cancel
+          </Button>
+          <Button
+            sx={{ width: "100px", textTransform: "none" }}
+            variant="contained"
+            onClick={handleUpdate}
+            disabled={isSubmitting}
+          >
+            Save
+          </Button>
+        </Box>
+      </Box>
+    </Modal>
   );
 }

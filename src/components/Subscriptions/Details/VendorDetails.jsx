@@ -42,7 +42,7 @@ function VendorDetails({name, image, phone, email}) {
       </Typography>
 
       {/* Email */}
-      <Typography variant="body2" sx={{ marginBottom: 1, overflowWrap: 'anywhere' }}>
+      <Typography variant="body2" sx={{ marginBottom: 1 }}>
         <strong>Email:</strong> {email}
       </Typography>
     </Box>

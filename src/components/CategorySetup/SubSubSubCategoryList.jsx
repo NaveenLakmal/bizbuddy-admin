@@ -117,23 +117,13 @@ function SubSubSubCategoryList({
 
   return (
     <Box sx={{ backgroundColor: 'white', boxShadow: 1, borderRadius: 2, padding: 2 }}>
-      <Grid container spacing={1.5} alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
-        <Grid item xs={12} sm="auto">
+      <Grid container alignItems="center" justifyContent="space-between" sx={{ marginBottom: 2 }}>
+        <Grid item>
           <Typography variant="h6" color="textPrimary">
             Sub Sub Sub Category List
           </Typography>
         </Grid>
-        <Grid
-          item
-          xs={12}
-          sm="auto"
-          sx={{
-            display: 'flex',
-            flexDirection: { xs: 'column', sm: 'row' },
-            alignItems: { xs: 'stretch', sm: 'center' },
-            gap: { xs: 1.5, sm: 0 },
-          }}
-        >
+        <Grid item sx={{ display: 'flex', alignItems: 'center' }}>
           <MSearchField
             value={searchTerm}
             onChange={handleSearchChange}
@@ -147,13 +137,13 @@ function SubSubSubCategoryList({
                 prefixIcon={DownloadIcon}
                 onClick={handleExport}
                 sx={{
-                    marginLeft: { xs: 0, sm: 2 },
+                    marginLeft: 2,
                     paddingRight: 2,
                     display: 'flex',
                     height: '36px',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    width: { xs: '100%', sm: '130px' },
+                    width: '130px',
                     fontWeight: theme.typography.button.fontWeight,
                     fontSize: theme.typography.button.fontSize,
                 }}
@@ -163,7 +153,7 @@ function SubSubSubCategoryList({
 
       <Box sx={{ marginTop: 2 }}>
         <Box sx={{ overflowX: 'auto', borderRadius: 1 }}>
-          <table style={{ width: '100%', minWidth: 780, borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead style={{ backgroundColor: '#f4f4f4' }}>
               <tr>
                 <th style={{ padding: '10px', width: '100px', fontWeight: 'bold', textAlign: 'center', fontSize: theme.typography.body2.fontSize }}>ID</th>

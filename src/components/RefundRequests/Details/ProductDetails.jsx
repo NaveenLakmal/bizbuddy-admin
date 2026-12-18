@@ -45,9 +45,7 @@ function ProductDetails({ data, onApprove, onReject , refundStatus }) {
             sx={{
               display: "flex",
               flexDirection: "row",
-              flexWrap: "wrap",
-              alignItems: "center",
-              gap: 1,
+              height: "100%",
               justifyContent: "space-between"
             }}>
         <Typography
@@ -63,8 +61,7 @@ function ProductDetails({ data, onApprove, onReject , refundStatus }) {
           sx={{
             display: "flex",
             justifyContent: "flex-end",
-            flexWrap: "wrap",
-            gap: 1.5,
+            gap: 2,
             mb:2,
           }}
         >
@@ -98,7 +95,7 @@ function ProductDetails({ data, onApprove, onReject , refundStatus }) {
       {/* Product Content */}
       <Grid container spacing={2}>
         {/* Product Image */}
-        <Grid item xs={12} sm={12} md={4}>
+        <Grid item sm={12} md={4}>
           <CardMedia
             component="img"
             image={ImageUrl} // Use the image URL from data
@@ -141,7 +138,7 @@ function ProductDetails({ data, onApprove, onReject , refundStatus }) {
                 //.filter((item) => item.value) // Filter out items with falsy values
                 .map((item, index) => (
                   <Grid container item xs={12} key={index} sx={{ display: "flex",  }}>
-                    <Grid item xs={5} sm={4}>
+                    <Grid item xs={4}>
                       <Typography
                         variant="body2"
                         sx={{
@@ -162,16 +159,15 @@ function ProductDetails({ data, onApprove, onReject , refundStatus }) {
                         :
                       </Typography>
                     </Grid>
-                    <Grid item xs={6} sm={7}>
+                    <Grid item xs={3}>
                       <Typography
                         variant="body2"
                         sx={{
                           display: "flex",
                           justifyContent: "left",
                           marginBottom: 1,
-                          ml: { xs: 1, sm: 2 },
+                          ml: 2,
                           fontSize: theme.typography.caption,
-                          overflowWrap: "anywhere",
                         }}
                       >
                         {item.value}

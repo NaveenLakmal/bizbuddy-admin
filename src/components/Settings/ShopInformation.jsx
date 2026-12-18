@@ -393,7 +393,7 @@ function ShopInformation() {
                     display: "flex",
                     justifyContent: "center",
                     alignItems: "center",
-                    minHeight: "calc(100vh - 64px)",
+                    height: "100vh",
                 }}
             >
                 <CircularProgress/>
@@ -561,7 +561,7 @@ function ShopInformation() {
                                     helperText={errors.br_number?.message}
                                 />
                             </Grid>
-                            <Grid item sm={6} sx={{display: {xs: "none", sm: "block"}}}/>
+                            <Grid item  sm={6}/>
 
                             {/* Address Fields */}
                             <Grid item xs={12} sm={6}>
@@ -643,7 +643,7 @@ function ShopInformation() {
                                     helperText={errors.description?.message}
                                 />
                             </Grid>
-                            <Grid item xs={12} sm={12}>
+                            <Grid item xs={16} sm={12}>
                                 <Typography
                                     variant="subtitle2"
                                     fontWeight={400}
@@ -665,7 +665,7 @@ function ShopInformation() {
                                     maxSelection={4}
                                 />
                             </Grid>
-                            <Grid item xs={12} sm={6}>
+                            <Grid item xs={6}>
                                 <MTextField
                                     control={control}
                                     name="slug"

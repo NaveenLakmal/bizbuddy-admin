@@ -2,11 +2,8 @@ import store from '../app/store';
 import axios, { HttpStatusCode } from 'axios';
 import { logoutAction } from '../reducers/auth.reducer';
 
-const rawBaseUrl = import.meta.env.VITE_BASE_URL || '';
-const cleanBaseUrl = rawBaseUrl.trim().replace(/\s+\//g, '/');
-
 const http = axios.create({
-  baseURL: cleanBaseUrl,
+  baseURL: import.meta.env.VITE_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
     'Access-Control-Allow-Origin': '*',

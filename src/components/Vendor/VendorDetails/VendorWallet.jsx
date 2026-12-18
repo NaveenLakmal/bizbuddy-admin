@@ -23,10 +23,8 @@ function VendorWallet() {
             backgroundColor: 'white',
             boxShadow: 1,
             borderRadius: 2,
-            padding: { xs: 2, sm: 3 },
-            width: '100%',
-            minWidth: 0,
-            boxSizing: 'border-box',
+            padding: 3,
+            minWidth: '100%',
         }}
     >
         <Typography variant="h6" fontWeight="bold" gutterBottom>
@@ -34,7 +32,7 @@ function VendorWallet() {
         </Typography>
         <Box sx={{
             display: 'flex',
-            flexDirection: { xs: 'column', md: 'row' },
+            flexDirection: 'row',
             gap: 2,
         }}>
             <Box sx={{
@@ -45,13 +43,12 @@ function VendorWallet() {
                 bgcolor: theme.palette.background.default,
                 padding: 2,
                 borderRadius: 2,
-                minWidth: { xs: 0, md: 300 },
-                minHeight: { xs: 200, md: 300 },
-                width: { xs: '100%', md: '35%' },
-                boxSizing: 'border-box',
+                minWidth: 300,
+                minHeight: 300,
+                width: '35%',
             }}>
                 <img src={WalletIcon} />
-                <Typography variant="h2" sx={{ color: theme.palette.primary.main, marginTop: 2, marginBottom: 1, fontSize: { xs: '2.25rem', sm: '3.75rem' } }}>
+                <Typography variant="h2" sx={{ color: theme.palette.primary.main, marginTop: 2, marginBottom: 1 }}>
                     500,000
                 </Typography>
                 <Typography variant="caption" sx={{ color: theme.palette.primary.main, }} fontWeight="bold">
@@ -61,10 +58,9 @@ function VendorWallet() {
             <Box sx={{
                 display: 'flex',
                 flexDirection: 'row',
-                width: { xs: '100%', md: '65%' },
-                minWidth: 0,
+                width: '65%',
             }}>
-                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, gap: 2, width: '100%', }}>
+                <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 2, width: '100%', }}>
                     <WalletCard amount="RS 00.00" label="Pending Withdraw" icon={WallClockIcon} />
                     <WalletCard amount="RS 00.00" label="Total Commission given" icon={PercentIcon} />
                     <WalletCard amount="RS 00.00" label="Already Withdrawn" icon={CheckMarkIcon} />

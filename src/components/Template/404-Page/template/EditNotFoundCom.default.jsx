@@ -15,8 +15,8 @@ const EditNotFoundComDefault = ({
 }) => (
     <Paper
         sx={{
-            px: {xs: 2, sm: 4},
-            py: {xs: 2, sm: 3},
+            px: 4,
+            py: 3,
             overflow: "hidden",
             minHeight: "400px",
             border: `2px solid ${selectedColorPalette?.primary}`,
@@ -44,7 +44,7 @@ const EditNotFoundComDefault = ({
             field: "title_2",
             value: tempContent.title_2,
             sx: {
-                fontSize: {xs: "2.5rem", sm: "3.5rem"},
+                fontSize: "3.5rem",
                 fontWeight: "bold",
                 textAlign: "center",
                 color: selectedColorPalette?.primary,
@@ -69,12 +69,11 @@ const EditNotFoundComDefault = ({
                 position: "relative",
             }}
         >
-            <Box
-                component="img"
+            <img
                 src={getImagePreview(tempContent.image)}
                 alt={tempContent.image.name || "404"}
-                sx={{
-                    maxWidth: {xs: "85%", sm: "50%"},
+                style={{
+                    maxWidth: "50%",
                     borderRadius: "8px",
                     objectFit: "contain",
                 }}
@@ -82,10 +81,9 @@ const EditNotFoundComDefault = ({
             {isEditMode && (
                 <Box
                     sx={{
-                        position: {xs: "static", sm: "absolute"},
-                        top: {sm: 16},
-                        left: {sm: 16},
-                        mt: {xs: 2, sm: 0},
+                        position: "absolute",
+                        top: 16,
+                        left: 16,
                         zIndex: 10,
                         display: "flex",
                         flexDirection: "column",

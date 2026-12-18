@@ -4,6 +4,7 @@ import {
   Grid,
   FormControlLabel,
   Switch,
+  CircularProgress,
   useTheme,
 } from "@mui/material";
 import { useForm, Controller } from "react-hook-form";
@@ -14,14 +15,23 @@ import ChipTextFieldSTag from "../../MarketTextField/ChipTextFieldSTag";
 import PropTypes from "prop-types";
 import { useEffect, useState } from "react";
 import { apiGet, apiPost } from "../../../api/apiManager";
+import { useUserId } from "../../../hooks/useUserData";
 
-function GeneralSetup({ masterLayout = false, control, productDetails, setValue, id }) {
+function GeneralSetup({ control, productType, productDetails, setValue, id }) {
   const { handleSubmit } = useForm();
   const [categoryOptions, setCategoryOptions] = useState([]);
   const [subCategoryOptions, setSubCategoryOptions] = useState([]);
+  const [subSubCategoryOptions, setSubSubCategoryOptions] = useState([]);
+  const [subSubSubCategoryOptions, setSubSubSubCategoryOptions] = useState([]);
   const [brandOptions, setBrandOptions] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(null);
+  const [selectedSubCategory, setSelectedSubCategory] = useState(null);
+  const [selectedSubSubCategory, setSelectedSubSubCategory] = useState(null);
   const [showBadgeLabel, setShowBadgeLabel] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [showNewProductBadge, setShowNewProductBadge] = useState(false);
+  const [showFeatureProduct, setShowFeatureProduct] = useState(false);
+  const userId = useUserId();
   const theme = useTheme();
 
   // Fetch categories and brands on mount
@@ -63,6 +73,32 @@ function GeneralSetup({ masterLayout = false, control, productDetails, setValue,
     fetchBrands();
   }, []);
 
+  // Fetch subscription plan details
+  useEffect(() => {
+    const fetchSubscriptionPlan = async () => {
+      if (userId) {
+        try {
+          const response = await apiPost({
+            path: "/vendor/view",
+            requestBody: { id: userId },
+          });
+          setShowNewProductBadge(
+            response.data.data.subscriptionPlan.new_product_count > 0
+          );
+          setShowFeatureProduct(
+            response.data.data.subscriptionPlan.feature_product_count > 0
+          );
+        } catch (error) {
+          console.error("Error fetching subscription plan:", error);
+        } finally {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    fetchSubscriptionPlan();
+  }, [userId]);
+
   // Fetch sub-categories when a category is selected
   useEffect(() => {
     const fetchSubCategories = async () => {
@@ -87,6 +123,56 @@ function GeneralSetup({ masterLayout = false, control, productDetails, setValue,
     fetchSubCategories();
   }, [selectedCategory]);
 
+  // Fetch sub-sub-categories when a sub-category is selected
+  useEffect(() => {
+    const fetchSubSubCategories = async () => {
+      if (!selectedSubCategory) return;
+      try {
+        const response = await apiPost({
+          path: "/sub-sub-category/list",
+          requestBody: { sub_category_id: selectedSubCategory },
+        });
+        if (response.status === 200 || response.status === 201) {
+          const subSubCategories = response.data.data.map((subSubCategory) => ({
+            value: subSubCategory.id,
+            label: subSubCategory.name,
+          }));
+          setSubSubCategoryOptions(subSubCategories);
+        }
+      } catch (error) {
+        console.error("Error fetching sub-subcategories:", error);
+      }
+    };
+
+    fetchSubSubCategories();
+  }, [selectedSubCategory]);
+
+  // Fetch sub-sub-sub-categories when a sub-sub-category is selected
+  useEffect(() => {
+    const fetchSubSubSubCategories = async () => {
+      if (!selectedSubSubCategory) return;
+      try {
+        const response = await apiPost({
+          path: "/sub-sub-sub-category/list",
+          requestBody: { sub_sub_category_id: selectedSubSubCategory },
+        });
+        if (response.status === 200 || response.status === 201) {
+          const subSubSubCategories = response.data.data.map(
+            (subSubSubCategory) => ({
+              value: subSubSubCategory.id,
+              label: subSubSubCategory.name,
+            })
+          );
+          setSubSubSubCategoryOptions(subSubSubCategories);
+        }
+      } catch (error) {
+        console.error("Error fetching sub-sub-subcategories:", error);
+      }
+    };
+
+    fetchSubSubSubCategories();
+  }, [selectedSubSubCategory]);
+
   // Prepopulate the dropdowns if editing an existing product
   useEffect(() => {
     if (productDetails && id) {
@@ -105,6 +191,8 @@ function GeneralSetup({ masterLayout = false, control, productDetails, setValue,
           label: productDetails.sub_category.name,
         };
         setValue("subCategory", subCategoryObj);
+        // Our onChange extracts only the id, so we store that
+        setSelectedSubCategory(productDetails.sub_category.id);
       }
 
       // Sub Sub Category (if available)
@@ -114,6 +202,7 @@ function GeneralSetup({ masterLayout = false, control, productDetails, setValue,
           label: productDetails.sub_sub_category.name,
         };
         setValue("subSubCategory", subSubCategoryObj);
+        setSelectedSubSubCategory(productDetails.sub_sub_category.id);
       }
 
       // Sub Sub Sub Category (if available)
@@ -175,232 +264,25 @@ function GeneralSetup({ masterLayout = false, control, productDetails, setValue,
     console.log("add new product data", data);
   };
 
-  const fieldsGrid = (
-    <Grid container spacing={2} sx={{ marginBottom: masterLayout ? 0 : 2 }}>
-      {/* Product SKU (side-by-side with Category in master layout) */}
-      {masterLayout && (
-        <Grid item xs={12} md={6}>
-          <MTextField
-            control={control}
-            name="productSKU"
-            label="SKU"
-            placeholder="e.g. A2Z-BTH-001"
-          />
-        </Grid>
-      )}
-
-      {/* Category Dropdown */}
-      <Grid item xs={12} md={masterLayout ? 6 : 12}>
-        <MSearchableDropdown
-          control={control}
-          label="Category"
-          name="category"
-          options={categoryOptions}
-          placeholder="Select Category"
-          fullWidth
-          required
-          onChange={(value) => {
-            setSelectedCategory(value);
-            setValue("subCategory", null);
-            setValue("subSubCategory", null);
-            setValue("subSubSubCategory", null);
-          }}
-        />
-      </Grid>
-
-      {/* Sub Category Dropdown */}
-      <Grid item xs={12} md={6}>
-        <MSearchableDropdown
-          control={control}
-          label="Sub Category"
-          name="subCategory"
-          options={subCategoryOptions}
-          placeholder="Select Sub Category"
-          fullWidth
-          required
-          onChange={() => {
-            setValue("subSubCategory", null);
-            setValue("subSubSubCategory", null);
-          }}
-        />
-      </Grid>
-
-      {/* Brand Dropdown */}
-      <Grid item xs={12} md={6}>
-        <MSearchableDropdown
-          control={control}
-          label="Brand"
-          name="brand"
-          options={brandOptions}
-          placeholder="Select Brand"
-          fullWidth
-          required
-        />
-      </Grid>
-
-      {/* Product SKU (original position for non-master layout) */}
-      {!masterLayout && (
-        <Grid item xs={12} md={6}>
-          <MTextField
-            control={control}
-            name="productSKU"
-            label="Product SKU"
-            placeholder="Enter Product SKU"
-          />
-        </Grid>
-      )}
-
-      {/* Unit Dropdown */}
-      <Grid item xs={12} md={6}>
-        <MDropDown
-          control={control}
-          label="Unit"
-          name="unit"
-          options={[
-            { value: "piece", label: "Piece" },
-            { value: "gram", label: "Gram" },
-            { value: "kilogram", label: "Kilogram" },
-            { value: "liter", label: "Liter" },
-            { value: "milliliter", label: "Milliliter" },
-            { value: "box", label: "Box" },
-            { value: "bottle", label: "Bottle" },
-            { value: "packet", label: "Packet" },
-            { value: "can", label: "Can" },
-            { value: "dozen", label: "Dozen" },
-            { value: "each", label: "Each" },
-          ]}
-          placeholder="Select Unit"
-          fullWidth
-          required
-        />
-      </Grid>
-
-      {/* Search Tags */}
-      <Grid item xs={12} md={masterLayout ? 6 : 12}>
-        <Controller
-          control={control}
-          name="searchtags"
-          defaultValue={[]}
-          render={({ field: { value, ...fieldRest } }) => (
-            <ChipTextFieldSTag
-              value={value}
-              onChipChange={() => {}}
-              control={control}
-              name="searchtags"
-              label="Keywords (Characters must be 100 or fewer)"
-              {...fieldRest}
-            />
-          )}
-        />
-      </Grid>
-
-      {/* Merchandising Badges */}
-      <Grid item xs={12}>
-        <Box
-          sx={
-            masterLayout
-              ? {
-                  p: 1.5,
-                  borderRadius: 1.5,
-                  bgcolor: "#F8FAFC",
-                  border: "1px solid #E2E8F0",
-                }
-              : undefined
-          }
-        >
-          <Grid container spacing={2} alignItems="center">
-              <Grid item xs={12} sm={6} md={4}>
-                <Controller
-                  name="NewProductBadge"
-                  control={control}
-                  render={({ field }) => (
-                    <FormControlLabel
-                      control={
-                        <Switch
-                          {...field}
-                          checked={field.value === "Y"}
-                          onChange={(e) => {
-                            field.onChange(e.target.checked ? "Y" : "N");
-                            setShowBadgeLabel(e.target.checked);
-                          }}
-                        />
-                      }
-                      label="New Product Badge"
-                      labelPlacement="end"
-                    />
-                  )}
-                />
-              </Grid>
-
-            {showBadgeLabel && (
-              <Grid item xs={12} sm={6} md={4}>
-                <MDropDown
-                  control={control}
-                  label="Badge Label"
-                  name="BadgeLabel"
-                  options={[
-                    { value: "NEW", label: "New" },
-                    { value: "UPDATED", label: "Updated" },
-                  ]}
-                  placeholder="Select Badge Label"
-                  fullWidth
-                  required
-                />
-              </Grid>
-            )}
-
-              <Grid item xs={12} sm={6} md={4}>
-                <Controller
-                  name="FeatureProduct"
-                  control={control}
-                  render={({ field }) => (
-                    <FormControlLabel
-                      control={
-                        <Switch
-                          {...field}
-                          checked={field.value === "Y"}
-                          onChange={(e) => {
-                            field.onChange(e.target.checked ? "Y" : "N");
-                          }}
-                        />
-                      }
-                      label="Is Feature Product"
-                      labelPlacement="end"
-                    />
-                  )}
-                />
-              </Grid>
-
-            <Grid item xs={12} sm={6} md={4}>
-              <Controller
-                name="ClearanceSale"
-                control={control}
-                render={({ field }) => (
-                  <FormControlLabel
-                    control={
-                      <Switch
-                        {...field}
-                        checked={field.value === "Y"}
-                        onChange={(e) => {
-                          field.onChange(e.target.checked ? "Y" : "N");
-                        }}
-                      />
-                    }
-                    label="Clearance Sale"
-                    labelPlacement="end"
-                  />
-                )}
-              />
-            </Grid>
-          </Grid>
-        </Box>
-      </Grid>
-    </Grid>
-  );
-
-  if (masterLayout) {
-    return fieldsGrid;
+  if (isLoading) {
+    return (
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          height: "100vh",
+        }}
+      >
+        <CircularProgress />
+      </Box>
+    );
   }
+  //  backgroundColor: "white",
+  //       boxShadow: 1,
+  //       border: `1px solid ${theme.palette.primary.main}`,
+  //       borderRadius: 2,
+  //       padding: 2,
 
   return (
     <Box
@@ -417,16 +299,261 @@ function GeneralSetup({ masterLayout = false, control, productDetails, setValue,
       </Typography>
 
       <form onSubmit={handleSubmit(onSubmit)}>
-        {fieldsGrid}
+        <Grid container spacing={2} sx={{ marginBottom: 2 }}>
+          {/* Category Dropdown */}
+          <Grid item xs={12}>
+            <MSearchableDropdown
+              control={control}
+              label="Category"
+              name="category"
+              options={categoryOptions}
+              placeholder="Select Category"
+              fullWidth
+              required
+              onChange={(value) => {
+                setSelectedCategory(value);
+                // When category changes, clear dependent fields if needed
+                setValue("subCategory", null);
+                setValue("subSubCategory", null);
+                setValue("subSubSubCategory", null);
+                console.log("category selection changed: ", value);
+              }}
+            />
+          </Grid>
+
+          {/* Sub Category Dropdown - ADDED (WAS MISSING!) */}
+          <Grid item xs={12} md={6}>
+            <MSearchableDropdown
+              control={control}
+              label="Sub Category"
+              name="subCategory"
+              options={subCategoryOptions}
+              placeholder="Select Sub Category"
+              fullWidth
+              required
+              onChange={(value) => {
+                setSelectedSubCategory(value?.value || null);
+                // Clear dependent fields when sub-category changes
+                setValue("subSubCategory", null);
+                setValue("subSubSubCategory", null);
+              }}
+            />
+          </Grid>
+
+          {/* Sub Category Dropdown */}
+          <Grid item xs={12} md={6}>
+            <MSearchableDropdown
+              control={control}
+              // label="Sub Category"
+              label="Brand"
+              name="brand"
+              options={brandOptions}
+              placeholder="Select Brand"
+              fullWidth
+              required
+              onChange={(value) => {
+                // Our onChange extracts the id from the selected option
+                setSelectedSubCategory(value?.value || null);
+                console.log("brand selected : ", value);
+              }}
+            />
+          </Grid>
+
+          {/* Sub Sub Category Dropdown */}
+          {productType == "1" && (
+            <Grid item xs={12} md={6}>
+              <MSearchableDropdown
+                control={control}
+                label="Product type"
+                name="subSubCategory"
+                options={subSubCategoryOptions}
+                placeholder="Physical"
+                fullWidth
+                onChange={(value) =>
+                  setSelectedSubSubCategory(value?.value || "")
+                }
+              />
+            </Grid>
+          )}
+
+          {/* Product SKU */}
+          {productType == "2" && (
+            <Grid item xs={12} md={6}>
+              <MTextField
+                control={control}
+                name="productSKU"
+                label="Product SKU"
+                placeholder="Enter Product SKU"
+              />
+            </Grid>
+          )}
+
+          {/* Sub Sub Sub Category Dropdown */}
+          {productType != "2" && (
+            <Grid item xs={12}>
+              <MSearchableDropdown
+                control={control}
+                label="Search tags"
+                name="subSubSubCategory"
+                options={subSubSubCategoryOptions}
+                placeholder="Enter Tag"
+                fullWidth
+              />
+            </Grid>
+          )}
+          {/* Search Tags */}
+          {productType != "1" && (
+            <Grid item xs={12}>
+              {/* <ChipTextFieldSTag   control={control} name="searchtags" label="Search Tags"  onChipChange={(chips) => console.log(chips)}/> */}
+              <Controller
+                control={control}
+                name="searchtags"
+                defaultValue={[]}
+                render={({ field: { value, onChange, ...fieldRest } }) => (
+                  <ChipTextFieldSTag
+                    value={value}
+                    // onChipChange={onChange}
+                    onChipChange={(chips) => console.log(chips)}
+                    control={control}
+                    name="searchtags"
+                    label="Keywords (Characters must be 100 or fewer)"
+                    {...fieldRest}
+                  />
+                )}
+              />
+            </Grid>
+          )}
+
+          {/* Unit Dropdown */}
+          {productType != "1" && (
+            <Grid item xs={6}>
+              <MDropDown
+                control={control}
+                label="Unit"
+                name="unit"
+                options={[
+                  { value: "piece", label: "Piece" },
+                  { value: "gram", label: "Gram" },
+                  { value: "kilogram", label: "Kilogram" },
+                  { value: "liter", label: "Liter" },
+                  { value: "milliliter", label: "Milliliter" },
+                  { value: "box", label: "Box" },
+                  { value: "bottle", label: "Bottle" },
+                  { value: "packet", label: "Packet" },
+                  { value: "can", label: "Can" },
+                  { value: "dozen", label: "Dozen" },
+                  { value: "each", label: "Each" },
+                ]}
+                placeholder="Select Unit"
+                fullWidth
+                required
+              />
+            </Grid>
+          )}
+
+          {/* Brand Dropdown */}
+          {productType != "1" && <Grid item xs={6}></Grid>}
+
+          {/* New Product Badge */}
+          {showNewProductBadge && (
+            <Grid item xs={6} md={4}>
+              <Controller
+                name="NewProductBadge"
+                control={control}
+                render={({ field }) => (
+                  <FormControlLabel
+                    control={
+                      <Switch
+                        {...field}
+                        checked={field.value === "Y"}
+                        onChange={(e) => {
+                          field.onChange(e.target.checked ? "Y" : "N");
+                          setShowBadgeLabel(e.target.checked);
+                        }}
+                      />
+                    }
+                    label="New Product Badge"
+                    labelPlacement="end"
+                  />
+                )}
+              />
+            </Grid>
+          )}
+
+          {/* Badge Label Dropdown */}
+          {showBadgeLabel && (
+            <Grid item xs={4} sm={6} md={4}>
+              <MDropDown
+                control={control}
+                label="Badge Label"
+                name="BadgeLabel"
+                options={[
+                  { value: "NEW", label: "New" },
+                  { value: "UPDATED", label: "Updated" },
+                ]}
+                placeholder="Select Badge Label"
+                fullWidth
+                required
+              />
+            </Grid>
+          )}
+
+          {/* Feature Product  */}
+          {showFeatureProduct && (
+            <Grid item xs={6} md={4}>
+              <Controller
+                name="FeatureProduct"
+                control={control}
+                render={({ field }) => (
+                  <FormControlLabel
+                    control={
+                      <Switch
+                        {...field}
+                        checked={field.value === "Y"}
+                        onChange={(e) => {
+                          field.onChange(e.target.checked ? "Y" : "N");
+                        }}
+                      />
+                    }
+                    label="Is Feature Product "
+                    labelPlacement="end"
+                  />
+                )}
+              />
+            </Grid>
+          )}
+
+          {/* Clearance Sale */}
+          <Grid item xs={6} md={4}>
+            <Controller
+              name="ClearanceSale"
+              control={control}
+              render={({ field }) => (
+                <FormControlLabel
+                  control={
+                    <Switch
+                      {...field}
+                      checked={field.value === "Y"}
+                      onChange={(e) => {
+                        field.onChange(e.target.checked ? "Y" : "N");
+                      }}
+                    />
+                  }
+                  label="Clearance Sale"
+                  labelPlacement="end"
+                />
+              )}
+            />
+          </Grid>
+        </Grid>
       </form>
     </Box>
   );
 }
 
 GeneralSetup.propTypes = {
-  catalogMode: PropTypes.bool,
-  masterLayout: PropTypes.bool,
   control: PropTypes.object.isRequired,
+  productType: PropTypes.string.isRequired,
   productDetails: PropTypes.object,
   setValue: PropTypes.func.isRequired,
   id: PropTypes.string,

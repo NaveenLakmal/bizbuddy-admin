@@ -699,7 +699,6 @@ function ThemeCustomization() {
                             onClick={handleSaveChanges}
                             loading={isSaving}
                             sx={{
-                                width: { xs: "100%", sm: "auto" },
                                 backgroundColor: "#00bcd4",
                                 color: "white",
                                 px: 4,

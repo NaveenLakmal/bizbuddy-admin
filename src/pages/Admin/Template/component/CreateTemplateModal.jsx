@@ -26,7 +26,6 @@ export default function CreateTemplateModal({ open, onClose, onSuccess }) {
   const [templateCode, setTemplateCode] = useState("");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [demoTemplateUrl, setDemoTemplateUrl] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -37,7 +36,6 @@ export default function CreateTemplateModal({ open, onClose, onSuccess }) {
     setTemplateCode("");
     setName("");
     setDescription("");
-    setDemoTemplateUrl("");
     setImageFile(null);
     setImagePreview(null);
     setTemplateCodeError("");
@@ -102,14 +100,6 @@ export default function CreateTemplateModal({ open, onClose, onSuccess }) {
       setNameError("");
     }
 
-    if (demoTemplateUrl.trim() && !isValidHttpUrl(demoTemplateUrl.trim())) {
-      showAlterToast({
-        icon: "error",
-        title: "Enter a valid demo URL starting with http:// or https://.",
-      });
-      hasError = true;
-    }
-
     if (hasError) return;
 
     setIsSubmitting(true);
@@ -118,7 +108,6 @@ export default function CreateTemplateModal({ open, onClose, onSuccess }) {
         template_code: templateCode.trim(),
         name: name.trim(),
         description: description.trim() || undefined,
-        demo_template_url: demoTemplateUrl.trim() || undefined,
         image: imageFile || undefined,
       });
 
@@ -175,7 +164,7 @@ export default function CreateTemplateModal({ open, onClose, onSuccess }) {
       PaperProps={{
         sx: {
           borderRadius: "16px",
-          p: { xs: 0.5, sm: 1 },
+          p: 1,
         },
       }}
     >
@@ -283,31 +272,6 @@ export default function CreateTemplateModal({ open, onClose, onSuccess }) {
             />
           </Box>
 
-          {/* Demo Template URL */}
-          <Box>
-            <Typography
-              variant="subtitle2"
-              sx={{ fontWeight: 600, mb: 0.75, color: "#1E293B" }}
-            >
-              Demo Template URL (Optional)
-            </Typography>
-            <TextField
-              fullWidth
-              size="small"
-              type="url"
-              placeholder="https://example.com"
-              value={demoTemplateUrl}
-              onChange={(e) => setDemoTemplateUrl(e.target.value)}
-              helperText="Vendors can open this URL to preview the live demo."
-              disabled={isSubmitting}
-              sx={{
-                "& .MuiOutlinedInput-root": {
-                  borderRadius: "8px",
-                },
-              }}
-            />
-          </Box>
-
           {/* Image Upload */}
           <Box>
             <Typography
@@ -399,7 +363,7 @@ export default function CreateTemplateModal({ open, onClose, onSuccess }) {
         </Stack>
       </DialogContent>
 
-      <DialogActions sx={{ px: 2, py: 1.5, flexWrap: "wrap", gap: 1 }}>
+      <DialogActions sx={{ px: 2, py: 1.5 }}>
         <Button
           variant="outlined"
           onClick={handleClose}
@@ -441,12 +405,3 @@ CreateTemplateModal.propTypes = {
   onClose: PropTypes.func.isRequired,
   onSuccess: PropTypes.func,
 };
-
-function isValidHttpUrl(value) {
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
-}

@@ -139,7 +139,7 @@ export const bizzPalette = {
       contrastText: "#FFFFFF",
     },
     background: {
-      default: "#f5f7fa",
+      default: "#FFFFFF",
       paper: "#FFFFFF",
       skyBlue:"#E6FBFF"
     },

@@ -40,14 +40,11 @@ const PaySlipModal = ({ open, onClose, onSubmit }) => {
           top: "50%",
           left: "50%",
           transform: "translate(-50%, -50%)",
-          width: { xs: "calc(100vw - 24px)", sm: 600 },
-          maxWidth: "calc(100vw - 24px)",
-          maxHeight: "calc(100vh - 24px)",
-          overflowY: "auto",
+          width: 600,
           bgcolor: "background.paper",
           borderRadius: 2,
           boxShadow: 24,
-          p: { xs: 2.5, sm: 4 },
+          p: 4,
         }}
       >
         <IconButton
@@ -140,10 +137,6 @@ const PaySlipModal = ({ open, onClose, onSubmit }) => {
                   sx={{
                     display: "flex",
                     alignItems: "center",
-                    flexWrap: "wrap",
-                    justifyContent: "center",
-                    gap: 1,
-                    maxWidth: "100%",
                     position: "relative",
                   }}
                 >
@@ -151,9 +144,9 @@ const PaySlipModal = ({ open, onClose, onSubmit }) => {
                     href={URL.createObjectURL(file)}
                     download={file.name}
                     onClick={handlePdfClick}
-                    style={{ textDecoration: "none", maxWidth: "100%" }}
+                    style={{ textDecoration: "none" }}
                   >
-                    <Button variant="contained" color="secondary" sx={{ maxWidth: "100%", wordBreak: "break-all" }}>
+                    <Button variant="contained" color="secondary">
                       {file.name}
                     </Button>
                   </a>

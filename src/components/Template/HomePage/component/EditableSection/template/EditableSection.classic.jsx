@@ -115,7 +115,6 @@ const EditableSectionClassic = ({
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
-                  flexWrap: "wrap",
                   textAlign: isCenter ? "center" : isRight ? "right" : "left",
                   gap: 1.5,
                   mb: 2,
@@ -123,7 +122,7 @@ const EditableSectionClassic = ({
                   borderBottom: `2px solid ${primaryColor}`,
                 }}
               >
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, minWidth: 0 }}>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1.2 }}>
                   {/* Left Solid Accent Bar */}
                   <Box
                     sx={{
@@ -156,7 +155,6 @@ const EditableSectionClassic = ({
                     fontWeight: 700,
                     fontSize: "0.82rem",
                     textTransform: "none",
-                    flexShrink: 0,
                     "&:hover": { bgcolor: `${primaryColor}10` },
                   }}
                 >

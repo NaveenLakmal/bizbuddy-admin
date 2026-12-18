@@ -25,6 +25,11 @@ function GeneralInformation({ product }) {
         <strong>General Information</strong>
       </Typography>
 
+      {/* Product Type */}
+      <Typography variant="body1" sx={{ marginBottom: 1 }}>
+        <strong>Product Type:</strong> {product.productType}
+      </Typography> 
+
       {/* Category */}
       <Typography variant="body1" sx={{ marginBottom: 1 }}>
         <strong>Category:</strong> {product.category || 'N/A'}
@@ -64,6 +69,7 @@ function GeneralInformation({ product }) {
 }
 GeneralInformation.propTypes = {
   product: PropTypes.shape({
+    productType: PropTypes.string,
     category: PropTypes.string,
     subCategory: PropTypes.string,
     subSubCategory: PropTypes.string,

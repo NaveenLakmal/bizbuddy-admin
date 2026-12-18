@@ -102,7 +102,7 @@ export function OtpVerificationView() {
       <Grid
         container
         sx={{
-          minHeight: "100vh",
+          height: "100vh",
           p: 2,
           backgroundColor: theme.palette.background.default,
         }}
@@ -117,7 +117,7 @@ export function OtpVerificationView() {
           lg={4}
           sx={{
             backgroundColor: theme.palette.background.paper,
-            p: { xs: 2.5, sm: 4 },
+            p: 4,
             borderRadius: 3,
             boxShadow: 3,
           }}
@@ -154,7 +154,7 @@ export function OtpVerificationView() {
             variant="body2"
             sx={{
               textAlign: "center",
-              width: { xs: "100%", sm: "80%" },
+              width: "80%",
               ml: "auto",
               mr: "auto",
               mb: 3,
@@ -169,7 +169,7 @@ export function OtpVerificationView() {
 
           <Box component="form" onSubmit={handleSubmit(onSubmit)}>
             <Box
-              sx={{ display: "flex", justifyContent: "space-between", gap: { xs: 0.75, sm: 1 } }}
+              sx={{ display: "flex", justifyContent: "space-between", gap: 1 }}
             >
               {[...Array(6)].map((_, index) => (
                 <input
@@ -178,12 +178,10 @@ export function OtpVerificationView() {
                   name={`otp-${index}`}
                   maxLength="1"
                   style={{
-                    width: isSmallScreen ? "100%" : "40px",
-                    maxWidth: "40px",
-                    minWidth: 0,
+                    width: "40px",
                     height: "40px",
                     textAlign: "center",
-                    fontSize: isSmallScreen ? "1.25rem" : "1.5rem",
+                    fontSize: "1.5rem",
                     borderRadius: "8px",
                     border: "1px solid #ccc",
                     outline: "none",

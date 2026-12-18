@@ -2,7 +2,7 @@ import { TextField, InputAdornment } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import PropTypes from 'prop-types';
 
-const MSearchField = ({ value, onChange, label, placeholder, fullWidth = false }) => {
+const MSearchField = ({ value = '', onChange, label, placeholder, fullWidth = false }) => {
   return (
     <TextField
       label={label}
@@ -49,9 +49,9 @@ const MSearchField = ({ value, onChange, label, placeholder, fullWidth = false }
   );
 };
 MSearchField.propTypes = {
-  value: PropTypes.string.isRequired,
+  value: PropTypes.string,
   onChange: PropTypes.func.isRequired,
-  label: PropTypes.string.isRequired,
+  label: PropTypes.string,
   placeholder: PropTypes.string,
   fullWidth: PropTypes.bool,
 };

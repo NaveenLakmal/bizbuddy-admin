@@ -7,18 +7,18 @@ const TopItem = ({ title, subtitle, imageSrc, amount }) => {
       {imageSrc && (
         <Avatar src={imageSrc} alt={title} sx={{ width: 40, height: 40 }} />
       )}
-      <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography variant="subtitle2" fontWeight={600} sx={{ overflowWrap: 'anywhere' }}>
+      <Box sx={{ flex: 1 }}>
+        <Typography variant="subtitle2" fontWeight={600}>
           {title}
         </Typography>
         {subtitle && (
-          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', overflowWrap: 'anywhere' }}>
+          <Typography variant="caption" color="text.secondary">
             {subtitle}
           </Typography>
         )}
       </Box>
       {amount && (
-        <Typography variant="subtitle2" fontWeight={600} sx={{ flexShrink: 0 }}>
+        <Typography variant="subtitle2" fontWeight={600}>
           {amount}
         </Typography>
       )}
@@ -32,7 +32,7 @@ const TopSection = ({ title, items }) => {
     <Paper
       elevation={0}
       sx={{
-        p: { xs: 2, sm: 3 },
+        p: 3,
         height: '100%',
         borderRadius: 2,
         border: '1px solid',
